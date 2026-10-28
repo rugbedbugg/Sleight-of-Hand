@@ -85,9 +85,11 @@ def test_arms_differ_only_in_safe_exploit():
         assert "historical_prior" not in spec.policy_config
 
 
-def test_arms_use_the_current_policy_and_integrated_source():
+def test_arms_record_the_e0006_policy_and_integrated_source():
+    # E0006's fixed work completed under POLICY; later policy changes make it
+    # historical evidence and never rewrite its immutable specs.
     for spec in pair():
-        assert spec.policy_revision == POLICY == runner.policy_revision()
+        assert spec.policy_revision == POLICY
         assert spec.source_sha == "b4145d34bd5529b9e7a3c47881d550f4e7eb6f7a"
         assert spec.platform == "local" and spec.provenance.value == "LOCAL_SELFPLAY"
 
@@ -180,8 +182,10 @@ def test_standalone_plan_is_read_only_and_independent_of_e0001(tmp_path, monkeyp
     assert result["campaigns"] == []
     row = result["items"][0]
     assert row["governance"] == "LOCAL_APPROVED"
-    assert row["status"] == "PENDING" and row["intended_action"] == "RUN"
-    assert row["policy_state"] == "CURRENT" and row["pending_shards"] == 60
+    # Under a later policy the frozen arms never run again; review is required.
+    assert row["status"] == "REQUIRES_REVIEW" and row["intended_action"] == "REVIEW"
+    assert row["policy_state"] == "STALE_REQUIRES_REVIEW"
+    assert row["pending_shards"] == 60
     assert not root.exists()
 
 
@@ -447,7 +451,11 @@ def tiny_programme(directory: Path) -> Path:
     (directory / "specs").mkdir(parents=True)
     refs = []
     for spec in pair():
-        small = dataclasses.replace(spec, stopping=TINY)
+        # The fixture exercises the analysis on the current code; the real
+        # arms stay pinned to POLICY.
+        small = dataclasses.replace(
+            spec, stopping=TINY, policy_revision=runner.policy_revision()
+        )
         path = directory / "specs" / f"E0006-{small.arm}.json"
         path.write_bytes(dump(small))
         refs.append({"path": f"specs/{path.name}", "spec_hash": small.spec_hash})

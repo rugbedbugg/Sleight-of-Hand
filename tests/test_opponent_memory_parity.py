@@ -26,6 +26,9 @@ PRE_SAFE_EXPLOIT = "1269a4646a2e7c1f250ce3ea3a5f1f331ade41d7"
 #: The only agent methods allowed to differ from BASE: SafeExploit v1, whose
 #: default-off path both oracles prove decision-for-decision unchanged.
 SAFE_EXPLOIT_METHODS = frozenset({"preflop_decision", "_trace", "exploit_adjustment"})
+#: ``decide`` gains the default-off range-equity branch. Both oracles and
+#: tests/test_range_equity.py prove its off path decision-for-decision unchanged.
+RANGE_EQUITY_METHODS = frozenset({"decide"})
 
 
 def canonical_records(stream):
@@ -259,7 +262,7 @@ def test_canonical_full_state_oracle(tmp_path, base):
     )
 
 
-def test_agent_diff_is_composition_or_safe_exploit_only():
+def test_agent_diff_is_composition_safe_exploit_or_range_equity_only():
     root = Path(__file__).resolve().parents[1]
     old = ast.parse(
         subprocess.check_output(
@@ -276,7 +279,7 @@ def test_agent_diff_is_composition_or_safe_exploit_only():
             if (
                 isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
                 and node.name != "__init__"
-                and node.name not in SAFE_EXPLOIT_METHODS
+                and node.name not in SAFE_EXPLOIT_METHODS | RANGE_EQUITY_METHODS
             ):
                 nodes.append(ast.dump(node))
         return nodes

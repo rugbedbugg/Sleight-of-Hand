@@ -461,6 +461,39 @@ class ThreeBetHeavy(PreflopArchetype):
     defend_top = 75.0
 
 
+class WideValueBettor(PreflopArchetype):
+    """Opens wide, then bets made hands for value and bluffs a fixed share.
+
+    Postflop with pair or better it bets about two thirds of the pot, and
+    facing a bet it raises two pair or better, calls a pair and folds the
+    rest. Without a pair it bets ``bluff_share`` of the time when checked to.
+    The only randomness is that bluff draw, from the seat's own seeded RNG.
+    """
+
+    open_top = 80.0
+    three_bet_top = 10.0
+    defend_top = 70.0
+    continue_top = 15.0
+    bluff_share = 0.15
+
+    def decide(self, state):
+        if state.phase == "preflop":
+            return super().decide(state)
+        hole = [str(c) for c in state.hole_cards]
+        made = rank_hand([encode(c) for c in hole + [str(c) for c in state.board]])
+        if "check" in state.valid_actions:
+            if made[0] >= 1 or self.rng.random() < self.bluff_share:
+                action = self._raise(state, 2 * state.pot / 3)
+                if action:
+                    return action
+            return Action.check()
+        if made[0] >= 2:
+            action = self._raise(state, state.min_raise + 2 * state.pot / 3)
+            if action:
+                return action
+        return Action.call() if made[0] >= 1 else Action.fold()
+
+
 def street_commit(state: GameState, seat: int) -> int:
     """Chips ``seat`` has put in on the current street, from public history."""
     total = 0
@@ -590,6 +623,7 @@ def build_soh(policy_config: dict, seed: int, observer: bool = False):
             samples=policy_config.get("samples", 128),
             opponent_memory=memory_for(policy_config),
             safe_exploit=policy_config.get("safe_exploit", False),
+            range_equity=policy_config.get("range_equity", False),
         )
     if not policy_config.get("opponent_memory", True):
         bot.opponent_memory = None  # the adapter's supported "no memory" state
@@ -604,6 +638,8 @@ SCRIPTED = {
     "wide-opener": WideOpener,
     "tight-opener": TightOpener,
     "threebet-heavy": ThreeBetHeavy,
+    # Postflop value-heavy reference for the range-equity ablation (E0007).
+    "wide_value_bettor": WideValueBettor,
 }
 
 

@@ -15,6 +15,7 @@ from sleight_of_hand.holdem.exploit import ExploitAdjustment, SafeExploitControl
 from sleight_of_hand.holdem.hands import hand_class
 from sleight_of_hand.holdem.memory import OpponentMemory
 from sleight_of_hand.holdem.opponent import OPEN, RESHOVE, ShoveModel
+from sleight_of_hand.holdem.ranges import RangeEstimator, equity_vs_range
 from sleight_of_hand.policy.heuristic import (
     DEFAULT_PARAMS,
     PolicyParams,
@@ -85,6 +86,9 @@ class HoldemAgent:
     ``shove_model.observe_result`` with an explicit round key and hero seat.
     ``safe_exploit`` (default off) lets :mod:`.exploit` reinterpret three
     preflop raise widths from opponent memory; off, memory is never read.
+    ``range_equity`` (default off) measures heads-up postflop strength
+    against the villain's public-action range from :mod:`.ranges`; off, that
+    module is never called.
     """
 
     def __init__(
@@ -96,11 +100,14 @@ class HoldemAgent:
         trace_preflop: bool = False,
         opponent_memory: OpponentMemory | None = None,
         safe_exploit: bool = False,
+        range_equity: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
         if type(safe_exploit) is not bool:
             raise ValueError("safe_exploit must be a bool")
+        if type(range_equity) is not bool:
+            raise ValueError("range_equity must be a bool")
         self.params = params.clipped()
         self.rng = rng
         self.samples = samples
@@ -113,6 +120,8 @@ class HoldemAgent:
         )
         self.safe_exploit = safe_exploit
         self.exploit_controller = SafeExploitController(preflop_config)
+        self.range_equity = range_equity
+        self.range_estimator = RangeEstimator(preflop_config)
 
     def shove_estimate(self, context: preflop.PreflopContext) -> dict | None:
         """Adaptive shove-range estimate for a shove decision, else None."""
@@ -301,14 +310,26 @@ class HoldemAgent:
         if action is not None:
             return action
 
+        villain = None
+        if self.range_equity:
+            villain, _ = self.range_estimator.villain_range(state)
         try:
-            strength = equity_estimator(
-                [str(c) for c in state.hole_cards],
-                [str(c) for c in state.board],
-                live_opponents(state),
-                self.rng,
-                self.samples,
-            )
+            if villain is not None:
+                strength = equity_vs_range(
+                    [str(c) for c in state.hole_cards],
+                    [str(c) for c in state.board],
+                    villain,
+                    self.rng,
+                    self.samples,
+                )
+            else:
+                strength = equity_estimator(
+                    [str(c) for c in state.hole_cards],
+                    [str(c) for c in state.board],
+                    live_opponents(state),
+                    self.rng,
+                    self.samples,
+                )
         except ValueError as exc:
             # Missing/invalid cards should lose one decision, not the session.
             print(f"Hold'em state unavailable: {exc}", file=sys.stderr)
