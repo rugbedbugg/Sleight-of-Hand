@@ -351,6 +351,7 @@ Local opponents: `script/calling_station`, `script/random_legal`,
 | E0004 | no-prior, e0002-prior | local / SYNTHETIC | Historical-prior machinery: predictive value of a compiled prior, with identical decisions. The bundle lives in `runs/priors/` (not committed); `build_local_prior.py` rebuilds it byte-identically from E0002's runs, and the spec pins its hash |
 | E0005 | committed, contestable, capped-bets | local / SCRIPTED_PROBE | Rehearsal of the E0001 probe pipeline under each dealer convention |
 | E0006 | canonical, safe-exploit-v1 | local / LOCAL_SELFPLAY | Standalone programme [`safe-exploit-v1/`](safe-exploit-v1/DESIGN.md): `LOCAL_APPROVED` for one frozen ablation, with evidence isolated in `runs-safe-exploit-v1/`. Compares SafeExploitController v1 against exploit-sensitive and reference opponents, analysed by `sleight_of_hand/experiments/e0006.py` |
+| E0007–E0010 | canonical, range-equity | local / LOCAL_SELFPLAY | Standalone programme [`range-equity-v1/`](range-equity-v1/programme.json): `LOCAL_APPROVED` for one frozen ablation per opponent, with evidence isolated in `runs-range-equity-v1/`. Compares range-aware postflop equity against `wide_value_bettor`, `tag_simple`, `random_legal` and `calling_station`. Predictions are pre-registered in [docs/RANGE-EQUITY.md](../docs/RANGE-EQUITY.md) |
 
 ### E0001 on Chipzen
 
