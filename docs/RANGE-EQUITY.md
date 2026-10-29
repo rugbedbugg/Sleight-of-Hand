@@ -149,4 +149,46 @@ evidence.
 
 ## Results
 
-Pending the E0007–E0010 runs.
+All four experiments ran to the full 300 matches × 400 hands per arm.
+Analyses are in `runs-range-equity-v1/analysis/`.
+
+| Experiment | Opponent | Canonical bb/100 | Range-equity bb/100 | Paired difference (95% CI) | Verdict | Prediction |
+| --- | --- | --- | --- | --- | --- | --- |
+| E0007 | `wide_value_bettor` | −58.3 | +77.2 | +135.5 [+118.7, +152.3] | DIFFERENCE_DETECTED | gain: **met** |
+| E0008 | `tag_simple` | −114.3 | +21.4 | +135.7 [+122.4, +148.9] | DIFFERENCE_DETECTED | gain: **met** |
+| E0009 | `random_legal` | +569.2 | +244.9 | −324.3 [−343.1, −305.5] | DIFFERENCE_DETECTED | no significant loss: **missed** |
+| E0010 | `calling_station` | +467.0 | +459.8 | −7.2 [−16.9, +2.6] | NO_DIFFERENCE_DETECTED | no significant loss: **met** |
+
+Behaviour of our bot:
+
+| Experiment | Fold to c-bet | Postflop aggression | Showdown rate | Matches won |
+| --- | --- | --- | --- | --- |
+| E0007 | 20.7% → 49.3% | 36.5% → 29.5% | 22.1% → 10.0% | 115 → 223 |
+| E0008 | 27.0% → 54.7% | 33.2% → 27.6% | 11.4% → 5.4% | 70 → 168 |
+| E0009 | 18.2% → 45.6% | 39.2% → 30.6% | 19.9% → 13.3% | 300 → 295 |
+| E0010 | no c-bets faced | 44.2% → 44.1% | 93.4% → 93.4% | 300 → 300 |
+
+Preflop frequencies are identical between arms in every experiment.
+
+**Against value bettors** the gain is large and the same size against both
+opponents. The canonical bot loses to both. It calls their bets with hands
+that a uniform range overrates.
+
+**Against `random_legal`** the cost is larger than either gain. That opponent
+c-bets half the time regardless of strength. Range-equity reads each bet
+as strength and folds to a c-bet 46% of the time. The 15% bluff floor
+assumes far fewer bluffs than this opponent makes. This is the
+"under-called" limitation above, measured. The bot still wins 295 of 300
+matches.
+
+**Against `calling_station`** nothing changes. It never bets, so the range
+only narrows through preflop raises.
+
+**Fold to c-bet** rose to 46–55% against every betting opponent. That is
+above the 30–40% PLUMBER reference. A fixed narrowing over-folds against any
+opponent who bluffs more than the floor assumes.
+
+**Conclusion.** Range-equity v1 fixes the value-bettor leak. It is not safe
+to ship with fixed constants. It needs a per-opponent bluff estimate before
+promotion. The flag stays off. The constants were not retuned on this
+evidence.
