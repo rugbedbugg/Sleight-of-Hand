@@ -88,8 +88,8 @@ jobs:
 
       - name: Lint adaptive range research
         run: |
-          ruff check --isolated scripts/prepare_adaptive_range.py tests/test_adaptive_range_equity.py
-          ruff format --isolated --check scripts/prepare_adaptive_range.py tests/test_adaptive_range_equity.py
+          ruff check --isolated tests/test_adaptive_range_equity.py
+          ruff format --isolated --check tests/test_adaptive_range_equity.py
 
       - name: Fetch the pinned research teacher
         run: |

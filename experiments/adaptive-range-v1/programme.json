@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "workers": 2,
+    "min_free_mib": 1024
+  },
+  "experiments": [
+    {
+      "id": "E0011",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Explicit local approval supplied through --approve-local. User launches every campaign. No online play, promotion or deployment.",
+      "specs": [
+        {
+          "path": "specs/E0011-canonical.json",
+          "spec_hash": "d0701e41369bf60af97a62c42fffdcc2d599a8a45014e58f0b3bcf60ad9cc760"
+        },
+        {
+          "path": "specs/E0011-fixed-range.json",
+          "spec_hash": "cf88e4a83db61f2d2116eafc5caca44470d9403698f576f00ff2e79b7b3afc55"
+        },
+        {
+          "path": "specs/E0011-tempered-range.json",
+          "spec_hash": "586e7e15ac127f62b3eac55b3ecf9d486ea4ef958c2b6d30ed5f8926923779d8"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0012",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Explicit local approval supplied through --approve-local. User launches every campaign. No online play, promotion or deployment.",
+      "specs": [
+        {
+          "path": "specs/E0012-canonical.json",
+          "spec_hash": "ec6a296afc24f9c962b832199ec8ac8e041ab875bb6cefbecfe78809271659ad"
+        },
+        {
+          "path": "specs/E0012-fixed-range.json",
+          "spec_hash": "796ca1287f2505a443953806b8153426b4545008a24af182bbb478974c0fd4f7"
+        },
+        {
+          "path": "specs/E0012-tempered-range.json",
+          "spec_hash": "f00cfad5069a63300f1407a2c91c9b3a5c400d54fd88347ed5dcb9f913812cf0"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0013",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Explicit local approval supplied through --approve-local. User launches every campaign. No online play, promotion or deployment.",
+      "specs": [
+        {
+          "path": "specs/E0013-canonical.json",
+          "spec_hash": "3d47e01fb1d067bcb22a2fd4f2d8ef100aec5cd562c68d7b1b5df5ba6e00ab97"
+        },
+        {
+          "path": "specs/E0013-fixed-range.json",
+          "spec_hash": "c0e475786ce409a363241e01add423821d189498750c886705bfd707fb0ea9d5"
+        },
+        {
+          "path": "specs/E0013-tempered-range.json",
+          "spec_hash": "f1df1b0adb8156c5f6c5d7a33d4c1b706345522f4dd4dea2f7bd05eb9f843ac8"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0014",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Explicit local approval supplied through --approve-local. User launches every campaign. No online play, promotion or deployment.",
+      "specs": [
+        {
+          "path": "specs/E0014-canonical.json",
+          "spec_hash": "8abffffcf41753e94560cde04c84e48770951d64f9ecab8faac91fe9dd42376e"
+        },
+        {
+          "path": "specs/E0014-fixed-range.json",
+          "spec_hash": "15b5b238541e2adeaf09c16c8ee5b2f54fb7957d8ee04350bb882b15e015c29b"
+        },
+        {
+          "path": "specs/E0014-tempered-range.json",
+          "spec_hash": "c5a6399a73b868a6d0dcaba765d01309884ef666f90bb8ae4a539a8cd54b3312"
+        }
+      ],
+      "depends_on": []
+    }
+  ]
+}

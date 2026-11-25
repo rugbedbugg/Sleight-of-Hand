@@ -1,0 +1,50 @@
+{
+  "study": "adaptive-range-v1",
+  "source_sha": "945b2d47dda949baa5595bc57630ec1dc3cb2acf",
+  "policy_revision": "sha256:742f0e5d9b24092f7ba5e129fcfea7bc4d5512d2a106f043afc2ac590b29a490",
+  "created_at": "2026-11-25T02:59:48Z",
+  "budget": {
+    "arms": 12,
+    "matches": 3600,
+    "hands": 1440000
+  },
+  "seed_namespace": "adaptive-range-v1/20261125-20261128",
+  "primary": {
+    "endpoint": "mean paired per-match bb/100 difference",
+    "comparison_arms": [
+      "fixed-range",
+      "tempered-range"
+    ],
+    "native_orientation": "second arm minus first arm",
+    "contrast": "tempered-range minus fixed-range",
+    "family_size": 4,
+    "family_alpha": 0.05,
+    "correction": "Bonferroni",
+    "two_sided_interval_coverage": 0.9875,
+    "normal_critical_value": 2.4977054744123737,
+    "corrected_interval": "mean_bb_per_100 +/- normal_critical_value * se",
+    "interpretation": "Native research analyze verdicts are uncorrected 95% pairwise verdicts. They do not implement this family correction. Apply the declared interval to all four primary contrasts."
+  },
+  "authority_note": "This study sidecar accompanies the hashed execution specs. research analyze does not validate or apply this metadata.",
+  "hypothesis": "Tempering may reduce the random_legal loss relative to fixed v4. Other differences remain empirical. No difference is not equivalence.",
+  "mechanism": {
+    "scope": "first check-or-bet opportunities on unpaired street boards",
+    "categories": "high-card versus pair-or-better at the street board prefix",
+    "smoothing": "Beta(1,1) means within revealed eligible hands",
+    "score": "min(1, high_card_aggression_mean / pair_or_better_aggression_mean)",
+    "evidence_weight": "clamp((min(category_counts)-8)/24,0,1)",
+    "floor": "0.15 + evidence_weight * (max(0.15,score)-0.15)",
+    "unchanged": "raise and paired-board narrowing factors, sparse-evidence factors, preflop and sizing",
+    "propagation": "Earlier tempered street weights can affect later raises or paired-board decisions."
+  },
+  "limitations": [
+    "Reveal, action and non-all-in selection bias remain.",
+    "The score is not a bluff probability or calibrated range likelihood.",
+    "High-card hands include draws. The categories are not v4's top-half partition.",
+    "More uniform ranges are not an economic safety guarantee.",
+    "Activation may remain sparse within 400-hand matches."
+  ],
+  "diagnostics": "Read adaptive_range_summary raw events for counts, floors and fallback reasons.",
+  "stopping": "Fixed horizon. Report misses. Do not retune on this evidence.",
+  "production": "Locked. Any promotion needs separate review and authorization."
+}

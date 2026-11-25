@@ -1,4 +1,4 @@
-"""Reveal-conditioned evidence, bounded tempering and manual research authority."""
+"""Reveal-conditioned evidence, bounded tempering and fixed study contracts."""
 
 import ast
 import copy
@@ -12,7 +12,6 @@ from unittest.mock import patch
 import pytest
 
 from bots.chipzen.bot import SleightOfHandBot
-from scripts import prepare_adaptive_range as prepare
 from sleight_of_hand.experiments import programme
 from sleight_of_hand.experiments.platforms.local import Hand, build_soh, full_deck
 from sleight_of_hand.experiments.spec import StoppingRule
@@ -551,173 +550,54 @@ def test_uploaded_runtime_never_enables_adaptation_and_old_specs_are_unchanged()
         )
 
 
-def frozen_documents(approved=False, **kwargs):
-    return prepare.documents(
-        "a" * 40,
-        "sha256:" + "b" * 64,
-        "2026-11-25T00:00:00Z",
-        approved=approved,
-        **kwargs,
-    )
+def test_static_experiment_programme_keeps_frozen_inputs_and_common_random_numbers():
+    directory = ROOT / "experiments/adaptive-range-v1"
+    frozen = programme.load(directory / "programme.json")
+    study = json.loads((directory / "study.json").read_text())
+    arms = {
+        "canonical": {"opponent_memory": True},
+        "fixed-range": {"opponent_memory": True, "range_equity": True},
+        "tempered-range": {
+            "opponent_memory": True,
+            "range_equity": True,
+            "adaptive_range_equity": True,
+        },
+    }
+    opponents = ("wide_value_bettor", "tag_simple", "random_legal", "calling_station")
+    assert frozen.workers == 2 and frozen.min_free_mib == 1024
+    assert [item.experiment_id for item in frozen.items] == [
+        "E0011",
+        "E0012",
+        "E0013",
+        "E0014",
+    ]
+    for index, item in enumerate(frozen.items):
+        assert item.governance == "LOCAL_APPROVED"
+        assert not item.depends_on
+        assert {spec.arm for spec in item.specs} == set(arms)
+        for spec in item.specs:
+            assert spec.source_sha == study["source_sha"]
+            assert spec.policy_revision == study["policy_revision"]
+            assert spec.policy_config == arms[spec.arm]
+            assert spec.metrics == ("behavior", "outcome")
+            assert spec.seed_policy.base_seed == 20261125 + index
+            assert spec.seed_policy.common_random_numbers
+            assert len(spec.opponent_cohort) == 1
+            assert spec.opponent_cohort[0].key == opponents[index]
+            assert spec.stopping.min_matches == spec.stopping.max_matches == 300
+            assert spec.stopping.hands_per_match == 400
+            assert spec.stopping.matches_per_shard == 10
 
 
-def test_preparation_is_draft_by_default_and_never_starts_research(tmp_path):
-    target = tmp_path / "proposal"
-    with patch(
-        "sleight_of_hand.experiments.scheduler.run", side_effect=AssertionError("run")
-    ):
-        prepare.publish(target, frozen_documents())
-    proposal = programme.load(target / "programme.json")
-    assert len(proposal.items) == 4
-    assert all(item.governance == "REQUIRES_REVIEW" for item in proposal.items)
-    study = json.loads((target / "study.json").read_text())
+def test_static_study_preserves_budget_and_primary_contrast():
+    study = json.loads((ROOT / "experiments/adaptive-range-v1/study.json").read_text())
     assert study["budget"] == {"arms": 12, "matches": 3600, "hands": 1440000}
-    assert study["primary"]["two_sided_interval_coverage"] == 0.9875
-    assert study["primary"]["endpoint"] == "mean paired per-match bb/100 difference"
-    assert study["primary"]["comparison_arms"] == ["fixed-range", "tempered-range"]
-    assert (
-        study["primary"]["corrected_interval"]
-        == "mean_bb_per_100 +/- normal_critical_value * se"
+    primary = study["primary"]
+    assert primary["endpoint"] == "mean paired per-match bb/100 difference"
+    assert primary["comparison_arms"] == ["fixed-range", "tempered-range"]
+    assert primary["contrast"] == "tempered-range minus fixed-range"
+    assert primary["family_size"] == 4
+    assert primary["two_sided_interval_coverage"] == 0.9875
+    assert primary["corrected_interval"] == (
+        "mean_bb_per_100 +/- normal_critical_value * se"
     )
-    assert study["primary"]["contrast"] == "tempered-range minus fixed-range"
-    assert sorted(set(prepare.ARMS) - {"canonical"}) == [
-        "fixed-range",
-        "tempered-range",
-    ]
-    for item in proposal.items:
-        assert {spec.arm for spec in item.specs} == set(prepare.ARMS)
-        assert len({spec.seed_policy.base_seed for spec in item.specs}) == 1
-        assert all(spec.seed_policy.base_seed >= 20261125 for spec in item.specs)
-    assert [item.specs[0].seed_policy.base_seed for item in proposal.items] == [
-        20261125,
-        20261126,
-        20261127,
-        20261128,
-    ]
-    assert not (tmp_path / "runs").exists()
-
-
-def test_explicit_approval_has_its_own_output_and_refuses_overwrites(tmp_path):
-    proposal, approved = tmp_path / "proposal", tmp_path / "approved"
-    prepare.publish(proposal, frozen_documents())
-    approved_files = prepare.approve(proposal, "a" * 40, "sha256:" + "b" * 64)
-    prepare.publish(approved, approved_files)
-    assert all(
-        item.governance == "LOCAL_APPROVED"
-        for item in programme.load(approved / "programme.json").items
-    )
-    original = (proposal / "programme.json").read_bytes()
-    with pytest.raises(FileExistsError):
-        prepare.publish(proposal, frozen_documents(approved=True))
-    assert (proposal / "programme.json").read_bytes() == original
-    assert (proposal / "study.json").read_bytes() == (
-        approved / "study.json"
-    ).read_bytes()
-    for path in (proposal / "specs").iterdir():
-        assert path.read_bytes() == (approved / "specs" / path.name).read_bytes()
-
-
-def test_approval_rejects_changed_source_or_edited_study(tmp_path):
-    proposal = tmp_path / "proposal"
-    prepare.publish(proposal, frozen_documents())
-    with pytest.raises(ValueError, match="differs"):
-        prepare.approve(proposal, "c" * 40, "sha256:" + "b" * 64)
-    with pytest.raises(ValueError, match="differs"):
-        prepare.approve(proposal, "a" * 40, "sha256:" + "c" * 64)
-    (proposal / "study.json").write_text("{}")
-    with pytest.raises(ValueError, match="differs"):
-        prepare.approve(proposal, "a" * 40, "sha256:" + "b" * 64)
-
-
-def test_generator_main_checks_real_git_state_without_touching_nix(
-    tmp_path, monkeypatch, capsys
-):
-    source = tmp_path / "source"
-    subprocess.run(
-        ["git", "clone", "--quiet", "--shared", str(ROOT), str(source)],
-        check=True,
-    )
-    monkeypatch.setattr(prepare, "ROOT", source)
-    monkeypatch.setattr(prepare, "REQUIRED_SOURCE", "scripts/build_chipzen.py")
-    monkeypatch.setattr(prepare, "SOURCE_PATHS", ("scripts/build_chipzen.py",))
-    (source / "flake.nix").write_text("local shell\n")
-    subprocess.run(["git", "add", "-N", "--", "flake.nix"], cwd=source, check=True)
-    output = tmp_path / "proposal"
-    prepare.main(["--output", str(output), "--matches", "2", "--hands", "3"])
-    printed = capsys.readouterr().out
-    assert "uv run research plan " in printed
-    assert "--approve-local --proposal " in printed
-    assert "uv run research run " not in printed
-    assert "uv run research analyze " not in printed
-    assert all(
-        item.governance == "REQUIRES_REVIEW"
-        for item in programme.load(output / "programme.json").items
-    )
-    approved = tmp_path / "approved"
-    prepare.main(
-        [
-            "--approve-local",
-            "--proposal",
-            str(output),
-            "--output",
-            str(approved),
-        ]
-    )
-    printed = capsys.readouterr().out
-    assert "uv run research run E0011 " in printed
-    assert "uv run research analyze E0014 " in printed
-    assert (approved / "study.json").read_bytes() == (
-        output / "study.json"
-    ).read_bytes()
-    script = source / "scripts/build_chipzen.py"
-    script.write_text(script.read_text() + "\n")
-    with pytest.raises(SystemExit) as error:
-        prepare.main(["--output", str(tmp_path / "dirty")])
-    assert error.value.code == 1
-    assert not (tmp_path / "dirty").exists()
-    assert (source / "flake.nix").read_text() == "local shell\n"
-
-
-def test_invalid_preparation_never_publishes_partial_files(tmp_path):
-    files = frozen_documents()
-    files["programme.json"] = b"{}"
-    target = tmp_path / "invalid"
-    with pytest.raises(ValueError):
-        prepare.publish(target, files)
-    assert not target.exists()
-    assert list(tmp_path.iterdir()) == []
-
-
-def test_freezing_requires_committed_sources_but_does_not_inspect_nix():
-    with (
-        patch.object(prepare.subprocess, "run"),
-        patch.object(
-            prepare.subprocess,
-            "check_output",
-            side_effect=[" M sleight_of_hand/holdem/postflop.py\n"],
-        ),
-        pytest.raises(ValueError, match="commit"),
-    ):
-        prepare.committed_source()
-    with (
-        patch.object(prepare.subprocess, "run"),
-        patch.object(
-            prepare.subprocess,
-            "check_output",
-            side_effect=["", "a" * 40 + "\n"],
-        ) as calls,
-    ):
-        assert prepare.committed_source() == "a" * 40
-        assert "flake.nix" not in calls.call_args_list[0].args[0]
-
-
-def test_cli_cannot_freeze_another_budget_into_an_existing_evidence_root(
-    tmp_path, monkeypatch
-):
-    monkeypatch.setattr(prepare, "ROOT", tmp_path)
-    (tmp_path / "runs-adaptive-range-v1").mkdir()
-    output = tmp_path / "proposal"
-    with pytest.raises(SystemExit) as error:
-        prepare.main(["--output", str(output)])
-    assert error.value.code == 1
-    assert not output.exists()
