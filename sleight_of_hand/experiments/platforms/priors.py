@@ -57,7 +57,9 @@ def memory_for(policy_config: dict) -> OpponentMemory | None:
     if not store.valid:
         raise ValueError("prior bundle failed validation")
     return OpponentMemory(
-        store=store, identity_resolver=local_resolver(prior["opponent_key"])
+        store=store,
+        identity_resolver=local_resolver(prior["opponent_key"]),
+        collect_postflop=policy_config.get("adaptive_range_equity", False),
     )
 
 

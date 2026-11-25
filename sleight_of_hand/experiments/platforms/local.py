@@ -616,6 +616,10 @@ def build_soh(policy_config: dict, seed: int, observer: bool = False):
 
     from .priors import memory_for
 
+    if policy_config.get("adaptive_range_equity", False) and not policy_config.get(
+        "opponent_memory", True
+    ):
+        raise ValueError("adaptive_range_equity requires memory")
     with _observer_env(observer):
         bot = SleightOfHandBot(
             params=PolicyParams(**policy_config.get("params", {})),
@@ -624,6 +628,7 @@ def build_soh(policy_config: dict, seed: int, observer: bool = False):
             opponent_memory=memory_for(policy_config),
             safe_exploit=policy_config.get("safe_exploit", False),
             range_equity=policy_config.get("range_equity", False),
+            adaptive_range_equity=policy_config.get("adaptive_range_equity", False),
         )
     if not policy_config.get("opponent_memory", True):
         bot.opponent_memory = None  # the adapter's supported "no memory" state
@@ -830,6 +835,21 @@ class LocalPlatform(Platform):
                 ],
             },
         )
+        for seat, bot in seats.items():
+            diagnostics = getattr(bot, "range_diagnostics", None)
+            if diagnostics is not None:
+                memory = getattr(bot, "opponent_memory", None)
+                evidence = getattr(memory, "postflop", None)
+                emit(
+                    {
+                        "kind": "adaptive_range_summary",
+                        "seat": seat,
+                        "decisions": diagnostics.snapshot(),
+                        "evidence": evidence.snapshot()
+                        if evidence is not None
+                        else None,
+                    }
+                )
         return MatchSummary(
             match_index=context.match_index,
             hands=played,

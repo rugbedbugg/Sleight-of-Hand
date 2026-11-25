@@ -65,6 +65,30 @@ class VillainRange:
     weights: tuple[float, ...]
     preflop_width: float
     aggression: tuple[tuple[str, str], ...]  # (street, BET | RAISE)
+    tempered: tuple[tuple[str, float], ...] = ()
+
+
+def checked_overrides(overrides, config=DEFAULT_RANGE):
+    if type(overrides) is not tuple:
+        raise ValueError("floor overrides must be an immutable tuple")
+    checked = []
+    for item in overrides:
+        if type(item) is not tuple or len(item) != 3:
+            raise ValueError("invalid floor override")
+        street, kind, value = item
+        if (
+            type(street) is not str
+            or street not in STREETS
+            or kind != BET
+            or type(value) not in (int, float)
+            or not config.bluff_floor <= value <= 1.0
+        ):
+            raise ValueError("invalid floor override")
+        checked.append((street, kind, float(value)))
+    checked.sort()
+    if len({item[:2] for item in checked}) != len(checked):
+        raise ValueError("duplicate floor override")
+    return tuple(checked)
 
 
 def preflop_width(history: list[dict], villain: int, config: PreflopConfig) -> float:
@@ -161,6 +185,7 @@ def diagnose_range(
     state,
     preflop_config: PreflopConfig = DEFAULT_PREFLOP,
     config: RangeConfig = DEFAULT_RANGE,
+    overrides: tuple = (),
 ) -> tuple[VillainRange | None, str]:
     """Build the villain's range, or ``(None, reason)`` naming why not.
 
@@ -168,6 +193,7 @@ def diagnose_range(
     and history, so the caller can fall back to Season 6's uniform estimate.
     The reason is ``"ok"`` on success.
     """
+    overrides = checked_overrides(overrides, config)
     if state.phase not in STREETS or len(state.board) != STREETS[state.phase]:
         return None, "not_postflop"
     if len(state.opponent_stacks) != 1:
@@ -188,13 +214,23 @@ def diagnose_range(
         return None, "unreadable_history"
 
     combos, weights = _preflop_weights(width, set(hole + board))
+    floors = {(street, kind): value for street, kind, value in overrides}
+    tempered = []
     for street, kind in aggression:
         keep = config.raise_top if kind == RAISE else config.bet_top
         board_then = board[: STREETS[street]]
-        weights = narrow(combos, weights, board_then, keep, config.bluff_floor)
+        floor = config.bluff_floor
+        if len({card // 4 for card in board_then}) == len(board_then):
+            floor = floors.get((street, kind), floor)
+        if floor > config.bluff_floor:
+            tempered.append((street, floor))
+        weights = narrow(combos, weights, board_then, keep, floor)
     if not combos or sum(weights) <= 0.0:
         return None, "empty_range"
-    return VillainRange(tuple(combos), tuple(weights), width, aggression), "ok"
+    return (
+        VillainRange(tuple(combos), tuple(weights), width, aggression, tuple(tempered)),
+        "ok",
+    )
 
 
 def equity_vs_range(
@@ -243,9 +279,13 @@ class RangeEstimator:
         self.config = config
         self._cache: dict[tuple, tuple[VillainRange | None, str]] = {}
 
-    def villain_range(self, state) -> tuple[VillainRange | None, str]:
+    def villain_range(
+        self, state, overrides: tuple = ()
+    ) -> tuple[VillainRange | None, str]:
+        overrides = checked_overrides(overrides, self.config)
         try:
             key = (
+                overrides,
                 tuple(str(c) for c in state.hole_cards),
                 tuple(str(c) for c in state.board),
                 tuple(
@@ -254,9 +294,11 @@ class RangeEstimator:
                 ),
             )
         except (TypeError, AttributeError):
-            return diagnose_range(state, self.preflop_config, self.config)
+            return diagnose_range(state, self.preflop_config, self.config, overrides)
         if key not in self._cache:
             if len(self._cache) > 64:
                 self._cache.clear()  # bounded: one hand needs a handful
-            self._cache[key] = diagnose_range(state, self.preflop_config, self.config)
+            self._cache[key] = diagnose_range(
+                state, self.preflop_config, self.config, overrides
+            )
         return self._cache[key]

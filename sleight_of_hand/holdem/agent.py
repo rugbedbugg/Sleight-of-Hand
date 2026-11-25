@@ -15,7 +15,12 @@ from sleight_of_hand.holdem.exploit import ExploitAdjustment, SafeExploitControl
 from sleight_of_hand.holdem.hands import hand_class
 from sleight_of_hand.holdem.memory import OpponentMemory
 from sleight_of_hand.holdem.opponent import OPEN, RESHOVE, ShoveModel
-from sleight_of_hand.holdem.ranges import RangeEstimator, equity_vs_range
+from sleight_of_hand.holdem.postflop import RangeDiagnostics
+from sleight_of_hand.holdem.ranges import (
+    RangeEstimator,
+    checked_overrides,
+    equity_vs_range,
+)
 from sleight_of_hand.policy.heuristic import (
     DEFAULT_PARAMS,
     PolicyParams,
@@ -88,7 +93,8 @@ class HoldemAgent:
     preflop raise widths from opponent memory; off, memory is never read.
     ``range_equity`` (default off) measures heads-up postflop strength
     against the villain's public-action range from :mod:`.ranges`; off, that
-    module is never called.
+    module is never called. ``adaptive_range_equity`` additionally tempers
+    first-bet narrowing with match-local reveal-conditioned evidence.
     """
 
     def __init__(
@@ -101,6 +107,7 @@ class HoldemAgent:
         opponent_memory: OpponentMemory | None = None,
         safe_exploit: bool = False,
         range_equity: bool = False,
+        adaptive_range_equity: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
@@ -108,6 +115,10 @@ class HoldemAgent:
             raise ValueError("safe_exploit must be a bool")
         if type(range_equity) is not bool:
             raise ValueError("range_equity must be a bool")
+        if type(adaptive_range_equity) is not bool:
+            raise ValueError("adaptive_range_equity must be a bool")
+        if adaptive_range_equity and not range_equity:
+            raise ValueError("adaptive_range_equity requires range_equity")
         self.params = params.clipped()
         self.rng = rng
         self.samples = samples
@@ -116,12 +127,16 @@ class HoldemAgent:
         self._warned_preflop = False
         self.shove_model = ShoveModel(preflop_config)
         self.opponent_memory = (
-            opponent_memory if opponent_memory is not None else OpponentMemory()
+            opponent_memory
+            if opponent_memory is not None
+            else OpponentMemory(collect_postflop=adaptive_range_equity)
         )
         self.safe_exploit = safe_exploit
         self.exploit_controller = SafeExploitController(preflop_config)
         self.range_equity = range_equity
         self.range_estimator = RangeEstimator(preflop_config)
+        self.adaptive_range_equity = adaptive_range_equity
+        self.range_diagnostics = RangeDiagnostics() if adaptive_range_equity else None
 
     def shove_estimate(self, context: preflop.PreflopContext) -> dict | None:
         """Adaptive shove-range estimate for a shove decision, else None."""
@@ -312,7 +327,27 @@ class HoldemAgent:
 
         villain = None
         if self.range_equity:
-            villain, _ = self.range_estimator.villain_range(state)
+            overrides, adaptation_reason = (), "insufficient_evidence"
+            if self.adaptive_range_equity:
+                try:
+                    evidence = self.opponent_memory.postflop
+                    if evidence is None:
+                        adaptation_reason = "postflop_memory_unavailable"
+                    else:
+                        overrides = checked_overrides(evidence.overrides())
+                        if not overrides and any(
+                            item.evidence_weight > 0 for item in evidence.adjustments()
+                        ):
+                            adaptation_reason = "fixed_floor"
+                except Exception:  # noqa: BLE001 - optional evidence is fail-closed
+                    overrides, adaptation_reason = (), "postflop_memory_unavailable"
+            villain, reason = self.range_estimator.villain_range(state, overrides)
+            if self.range_diagnostics is not None:
+                if reason == "ok" and overrides and not villain.tempered:
+                    adaptation_reason = "unsupported_board_or_no_first_bet"
+                self.range_diagnostics.record(
+                    villain, adaptation_reason if reason == "ok" else reason
+                )
         try:
             if villain is not None:
                 strength = equity_vs_range(

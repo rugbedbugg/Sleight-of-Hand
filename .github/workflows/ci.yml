@@ -86,6 +86,11 @@ jobs:
           ruff format --isolated --check sleight_of_hand/solver_lab tests/test_solver_lab.py
           python -m sleight_of_hand.solver_lab validate sleight_of_hand/solver_lab/data/dataset.json
 
+      - name: Lint adaptive range research
+        run: |
+          ruff check --isolated scripts/prepare_adaptive_range.py tests/test_adaptive_range_equity.py
+          ruff format --isolated --check scripts/prepare_adaptive_range.py tests/test_adaptive_range_equity.py
+
       - name: Fetch the pinned research teacher
         run: |
           git init "$RUNNER_TEMP/soh-m1-teacher"

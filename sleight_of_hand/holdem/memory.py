@@ -1,4 +1,4 @@
-"""Policy-inert opponent evidence. No clocks, RNG, logging or implicit storage."""
+"""Explicit opponent evidence without clocks, RNG, logging or implicit storage."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 
 from .observations import preflop_observations
+from .postflop import PostflopEvidence
 from .profile_store import NullProfileStore, OpponentProfileStore
 from .profiles import (
     TENDENCIES,
@@ -95,6 +96,7 @@ class OpponentMemory:
     The default resolver conservatively treats transport participant IDs as
     match-scoped. A trusted external resolver must provide explicit persistent
     key provenance before any store lookup is allowed.
+    Optional postflop collection stays match-local and never enters profiles.
     """
 
     def __init__(
@@ -104,7 +106,10 @@ class OpponentMemory:
         identity_resolver: Callable[
             [str, str, object], IdentityResolution
         ] = resolve_match_identity,
+        collect_postflop: bool = False,
     ):
+        if type(collect_postflop) is not bool:
+            raise ValueError("collect_postflop must be a bool")
         self.store = store if store is not None else NullProfileStore()
         self.config = config if config is not None else BeliefConfig()
         self.identity_resolver = identity_resolver
@@ -119,6 +124,8 @@ class OpponentMemory:
         self.ended = False
         self.identity_conflict = False
         self._anonymous_matches = 0
+        self.postflop = PostflopEvidence() if collect_postflop else None
+        self._postflop_timeouts: set[str] = set()
 
     def begin_match(self, key: str, resolution: IdentityResolution) -> None:
         identifier(key)
@@ -137,6 +144,9 @@ class OpponentMemory:
             self.processed = set()
             self.rejected = set()
             self.starts = {}
+            if self.postflop is not None:
+                self.postflop = PostflopEvidence()
+            self._postflop_timeouts.clear()
             self.resolution_reason = "identity_changed_within_match"
             return
         prior = None
@@ -157,6 +167,9 @@ class OpponentMemory:
         self.current, self.processed, self.starts = {}, set(), {}
         self.rejected = set()
         self.ended = self.identity_conflict = False
+        if self.postflop is not None:
+            self.postflop = PostflopEvidence()
+        self._postflop_timeouts.clear()
 
     def record_start(self, key: str | None, state: object) -> None:
         try:
@@ -185,15 +198,22 @@ class OpponentMemory:
         ):
             return
         clean = {"stacks": list(stacks)}
+        if self.postflop is not None and any(
+            state.get(flag, False) is not False for flag in ("is_timeout", "timeout")
+        ):
+            self._postflop_timeouts.add(key)
         if key in self.starts:
             if self.starts[key] != clean:
                 # A conflicting duplicate invalidates this hand, not the match.
                 self.starts.pop(key)
                 self.rejected.add(key)
+                self._postflop_timeouts.discard(key)
             return
         self.starts[key] = clean
         while len(self.starts) > MAX_PENDING_STARTS:
-            self.starts.pop(next(iter(self.starts)))
+            expired = next(iter(self.starts))
+            self.starts.pop(expired)
+            self._postflop_timeouts.discard(expired)
 
     def observe_result(self, key: str | None, result: object, hero: int | None) -> bool:
         try:
@@ -212,8 +232,13 @@ class OpponentMemory:
         for tendency, count in observations:
             updated[tendency] = updated.get(tendency, Counts()) + count
         self.current = updated
+        if self.postflop is not None:
+            self.postflop.observe(
+                {**start, "is_timeout": key in self._postflop_timeouts}, result, hero
+            )
         self.processed.add(key)
         self.starts.pop(key)
+        self._postflop_timeouts.discard(key)
         return True
 
     def belief(self, tendency: str) -> OpponentBelief:
@@ -231,7 +256,7 @@ class OpponentMemory:
         names = sorted(
             set(self.current) | (set(dict(self.prior.stats)) if self.prior else set())
         )
-        return {
+        result = {
             "schema_version": 1,
             "identity": self.identity.to_dict(),
             "resolution": self.resolution_reason,
@@ -244,6 +269,9 @@ class OpponentMemory:
             "ended": self.ended,
             "identity_conflict": self.identity_conflict,
         }
+        if self.postflop is not None:
+            result["postflop"] = self.postflop.snapshot()
+        return result
 
     def notify(self, event: str, message: object, hero: int | None) -> None:
         """Mapping adapter. Only completed rounds update tendencies.
@@ -271,6 +299,7 @@ class OpponentMemory:
             if message.get("match_id", self.match_key) == self.match_key:
                 self.ended = True
                 self.starts = {}
+                self._postflop_timeouts.clear()
         elif event in {"round_start", "round_result"}:
             if message.get("match_id", self.match_key) != self.match_key:
                 return
