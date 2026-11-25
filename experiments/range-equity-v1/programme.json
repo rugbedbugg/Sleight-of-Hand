@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "workers": 2,
+    "min_free_mib": 1024
+  },
+  "experiments": [
+    {
+      "id": "E0007",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Approved on 2026-10-28 for one frozen 240,000-hand local range-equity ablation against wide_value_bettor in runs-range-equity-v1 only; no online play, policy promotion or deployment.",
+      "specs": [
+        {
+          "path": "specs/E0007-canonical.json",
+          "spec_hash": "a59b9f27599fe8fbe7ecabb30e40cc32e0dcc515a2afeaff4d7714b581f78944"
+        },
+        {
+          "path": "specs/E0007-range-equity.json",
+          "spec_hash": "875dc9e6e2af2716ce394d76d3cd1a03356db7dadb0d7358e4e1541543265f1d"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0008",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Approved on 2026-10-28 for one frozen 240,000-hand local range-equity ablation against tag_simple in runs-range-equity-v1 only; no online play, policy promotion or deployment.",
+      "specs": [
+        {
+          "path": "specs/E0008-canonical.json",
+          "spec_hash": "1e69f3cdaaf0400819338c05478d9af5b1b91b9fbe1dc0f4ee37bfe31aa804b6"
+        },
+        {
+          "path": "specs/E0008-range-equity.json",
+          "spec_hash": "ade58f95581d53c09667736a2823fdfc48ec9508fad67ef7ef8a3e6d0b3741a4"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0009",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Approved on 2026-10-28 for one frozen 240,000-hand local range-equity ablation against random_legal in runs-range-equity-v1 only; no online play, policy promotion or deployment.",
+      "specs": [
+        {
+          "path": "specs/E0009-canonical.json",
+          "spec_hash": "24a87be03527164d7daf25c294e5dd6d85d0bff1ade016659b312c72fc21d8a8"
+        },
+        {
+          "path": "specs/E0009-range-equity.json",
+          "spec_hash": "ffdce7e8cb680b82a7c3b90b79b6339b52d162b95e02bc3a24d3f26ca442ac29"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0010",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Approved on 2026-10-28 for one frozen 240,000-hand local range-equity ablation against calling_station in runs-range-equity-v1 only; no online play, policy promotion or deployment.",
+      "specs": [
+        {
+          "path": "specs/E0010-canonical.json",
+          "spec_hash": "88c2a04692e00c0054e80f1a429f74575fab8734450690646fbc0870e31520af"
+        },
+        {
+          "path": "specs/E0010-range-equity.json",
+          "spec_hash": "2b1dc03f32be849554390cc623e4be2abb2ed2d4157fd68bebee62d78858d365"
+        }
+      ],
+      "depends_on": []
+    }
+  ]
+}

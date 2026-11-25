@@ -56,8 +56,9 @@ class SleightOfHandBot(HoldemAgent, Bot):
     """Heads-up preflop policy first; otherwise the Season 6 equity policy.
 
     No exhaustive search or learned Hold'em strategy. Opponent memory shapes
-    preflop range widths only with an explicit ``safe_exploit=True``; the
-    uploaded runtime's ``main()`` never enables it.
+    preflop range widths only with an explicit ``safe_exploit=True``, and
+    postflop strength uses the villain's action range only with an explicit
+    ``range_equity=True``; the uploaded runtime's ``main()`` enables neither.
     """
 
     def __init__(
@@ -69,6 +70,7 @@ class SleightOfHandBot(HoldemAgent, Bot):
         trace_preflop: bool = False,
         opponent_memory: OpponentMemory | None = None,
         safe_exploit: bool = False,
+        range_equity: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
@@ -82,6 +84,7 @@ class SleightOfHandBot(HoldemAgent, Bot):
             trace_preflop=trace_preflop,
             opponent_memory=opponent_memory,
             safe_exploit=safe_exploit,
+            range_equity=range_equity,
         )
         self._seat: int | None = None
         self._accounting_observer = accounting_observer.from_environment()

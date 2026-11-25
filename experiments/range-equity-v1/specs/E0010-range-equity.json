@@ -1,0 +1,54 @@
+{
+  "spec": {
+    "arm": "range-equity",
+    "created_at": "2026-10-28T01:09:24Z",
+    "description": "Range-aware postflop equity v1 ablation against one local opponent (calling_station). Both arms: canonical PolicyParams, OpponentMemory on, no historical prior; the arms differ only in range_equity. Fixed horizon of 300 matches x 400 hands with common random numbers and no early stopping. Predictions are pre-registered in docs/RANGE-EQUITY.md.",
+    "experiment_id": "E0010",
+    "game_variant": "nlhe_hu",
+    "metrics": [
+      "behavior",
+      "outcome"
+    ],
+    "opponent_cohort": [
+      {
+        "key": "calling_station",
+        "kind": "script",
+        "platform": "local"
+      }
+    ],
+    "platform": "local",
+    "platform_config": {
+      "accounting_observer": false,
+      "big_blind": 100,
+      "cap_bets_to_effective": false,
+      "pot_convention": "committed",
+      "small_blind": 50,
+      "stack_mode": "reset",
+      "starting_stack": 10000,
+      "to_call_convention": "owed"
+    },
+    "policy_config": {
+      "opponent_memory": true,
+      "range_equity": true
+    },
+    "policy_revision": "sha256:3b242eef8160e3671cc908a6b58dc0c0586ff34d89a80f636d5f99d73b5cc945",
+    "provenance": "LOCAL_SELFPLAY",
+    "schema_version": 1,
+    "seed_policy": {
+      "base_seed": 20261031,
+      "common_random_numbers": true
+    },
+    "source_sha": "d6b8b3d45796653a3d00ccd0754a18452e56cb09",
+    "stopping": {
+      "early_stopping": "none",
+      "evaluation_interval_matches": 60,
+      "hands_per_match": 400,
+      "matches_per_shard": 10,
+      "max_hands": 120000,
+      "max_matches": 300,
+      "min_hands": 120000,
+      "min_matches": 300
+    }
+  },
+  "spec_hash": "2b1dc03f32be849554390cc623e4be2abb2ed2d4157fd68bebee62d78858d365"
+}

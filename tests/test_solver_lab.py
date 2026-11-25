@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from sleight_of_hand.experiments.runner import policy_revision
+from sleight_of_hand.experiments.runner import POLICY_FILES, policy_revision
 from sleight_of_hand.solver_lab import __main__ as cli
 from sleight_of_hand.solver_lab.contract import (
     ROOT,
@@ -355,11 +355,23 @@ def test_wall_timeout_does_not_publish_partial_evidence(monkeypatch, tmp_path):
     assert not output.exists()
 
 
-def test_policy_and_staging_isolation():
-    assert (
-        policy_revision()
-        == "sha256:eff445aa51a2b78871c294df085353b4f00b3b38a0df73a954f13f2270a0cfbf"
-    )
+def test_policy_and_staging_isolation(tmp_path):
+    for entry in POLICY_FILES:
+        path = tmp_path / entry
+        if path.suffix != ".py":
+            path /= "__init__.py"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("pass\n")
+    baseline = policy_revision(root=tmp_path)
+    solver = tmp_path / "sleight_of_hand/solver_lab/__init__.py"
+    solver.parent.mkdir(parents=True)
+    solver.write_text("pass\n")
+    assert policy_revision(root=tmp_path) == baseline
+    solver.write_text("value = 1\n")
+    assert policy_revision(root=tmp_path) == baseline
+    policy = tmp_path / "bots/chipzen/bot.py"
+    policy.write_text("value = 1\n")
+    assert policy_revision(root=tmp_path) != baseline
     assert "solver_lab" not in Path("scripts/build_chipzen.py").read_text()
 
 
