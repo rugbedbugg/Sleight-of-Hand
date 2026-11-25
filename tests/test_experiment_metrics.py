@@ -2,11 +2,17 @@
 
 import hashlib
 import json
+from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
 from sleight_of_hand.experiments import accounting, analysis, metrics
+from sleight_of_hand.experiments.model import RunStatus, canonical
 from sleight_of_hand.experiments.normalization import normalize, tendencies
+from sleight_of_hand.experiments.spec import StoppingRule
+from sleight_of_hand.experiments.storage import Index
+from tests.test_experiment_spec import make
 
 P = "post_small_blind", "post_big_blind"
 
@@ -267,3 +273,127 @@ def test_recommendations_never_promote():
     assert analysis.recommend(base, False)["verdict"] == "INSUFFICIENT_SAMPLE"
     base["paired_difference"]["ci95"] = [-1, 1]
     assert analysis.recommend(base, True)["verdict"] == "NO_DIFFERENCE_DETECTED"
+
+
+def test_normalized_rows_are_lazy_repeatable_and_sized(tmp_path, monkeypatch):
+    first, second = tmp_path / "first.jsonl", tmp_path / "second.jsonl"
+    first.write_text('{"value": 1}\n\n{"value": 2}\n')
+    second.write_text('{"value": 3}')
+    rows = analysis._Rows()
+    rows.paths += [first, tmp_path / "missing.jsonl", second]
+    parse = Mock(wraps=json.loads)
+    monkeypatch.setattr(analysis.json, "loads", parse)
+    stream = iter(rows)
+    assert parse.call_count == 0
+    assert next(stream) == {"value": 1}
+    assert parse.call_count == 1
+    assert list(stream) == [{"value": 2}, {"value": 3}]
+    assert len(rows) == 3
+    assert list(rows) == [{"value": 1}, {"value": 2}, {"value": 3}]
+    assert list(rows) == [{"value": 1}, {"value": 2}, {"value": 3}]
+    second.write_text(" \n")
+    with pytest.raises(json.JSONDecodeError):
+        list(rows)
+
+
+def test_lazy_arm_rows_preserve_verification_and_shard_deduplication(
+    tmp_path, monkeypatch
+):
+    runs = []
+    for name, shard, status in (
+        ("first", (0, 1), "COMPLETED"),
+        ("duplicate", (0, 1), "COMPLETED"),
+        ("corrupt", (1, 2), "COMPLETED"),
+        ("failed", (2, 3), "FAILED"),
+        ("last", (3, 4), "COMPLETED"),
+    ):
+        directory = tmp_path / name
+        (directory / "normalized").mkdir(parents=True)
+        for kind in ("hands", "decisions", "observations"):
+            (directory / "normalized" / f"{kind}.jsonl").write_text(
+                json.dumps({"source": name}) + "\n"
+            )
+        runs.append(
+            {
+                "run_id": name,
+                "run_dir": str(directory),
+                "shard_start": shard[0],
+                "shard_end": shard[1],
+                "status": status,
+            }
+        )
+    verify = Mock(side_effect=lambda path: {"ok": path.name != "corrupt"})
+    monkeypatch.setattr(analysis, "verify", verify)
+    read_raw = Mock(return_value=[{"kind": "raw"}])
+    monkeypatch.setattr(analysis, "read_raw", read_raw)
+    index = Mock()
+    index.runs.return_value = runs
+    arm = analysis.load_arm(index, make())
+    expected = [{"source": "first"}, {"source": "last"}]
+    for name in ("hands", "decisions", "observations"):
+        assert isinstance(arm[name], analysis._Rows)
+        assert list(arm[name]) == expected
+        assert len(arm[name]) == 2
+    assert [call.args[0].name for call in verify.call_args_list] == [
+        "first",
+        "corrupt",
+        "last",
+    ]
+    assert arm["problems"] == ["raw checksum failed: corrupt"]
+    assert arm["raw"] == [{"kind": "raw"}, {"kind": "raw"}]
+    assert read_raw.call_count == 2
+    assert arm["runs"]["COMPLETED"] == 4
+    assert arm["runs"]["FAILED"] == 1
+
+
+def test_lazy_analysis_matches_eager_report_exactly(tmp_path, monkeypatch):
+    index = Index(tmp_path / "index.sqlite")
+    for arm in ("canonical", "treatment"):
+        spec = make(
+            arm=arm,
+            metrics=("behavior", "outcome"),
+            stopping=StoppingRule(2, 2, 4, 4, 2, 1, 1),
+        )
+        index.register_spec(spec)
+        for match in range(2):
+            directory = tmp_path / arm / str(match)
+            (directory / "normalized").mkdir(parents=True)
+            data = normalize(match_events([100, -50], match))
+            data["decisions"] = [
+                {
+                    "match": match,
+                    "hand": 1,
+                    "seq": 0,
+                    "phase": "preflop",
+                    "action": "raise",
+                    "amount": 200 if arm == "canonical" else 300,
+                }
+            ]
+            for name, values in data.items():
+                (directory / "normalized" / f"{name}.jsonl").write_text(
+                    "".join(json.dumps(value) + "\n" for value in values)
+                )
+            run_id = f"{arm}-{match}"
+            index.start_run(
+                run_id, spec.spec_hash, (match, match + 1), "test", "", directory
+            )
+            index.finish_run(run_id, RunStatus.COMPLETED, "", matches=1, hands=2)
+    streamed = analysis.analyze(tmp_path, "E9999", check_raw=False)
+    load = analysis.load_arm
+
+    def eager(index, spec, check_raw=True):
+        arm = load(index, spec, check_raw)
+        for name in ("hands", "decisions", "observations"):
+            arm[name] = [
+                json.loads(line)
+                for path in arm[name].paths
+                for line in Path(path).read_text().splitlines()
+                if line
+            ]
+        return arm
+
+    monkeypatch.setattr(analysis, "load_arm", eager)
+    reference = analysis.analyze(tmp_path, "E9999", check_raw=False)
+    assert streamed == reference
+    assert canonical(streamed) == canonical(reference)
+    assert analysis.markdown(streamed) == analysis.markdown(reference)

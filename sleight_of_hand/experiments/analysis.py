@@ -23,16 +23,30 @@ from .storage import Index
 Z95 = metrics.Z95
 
 
-def _rows(path: Path) -> list[dict]:
-    if not path.exists():
-        return []
-    return [json.loads(line) for line in path.read_text().splitlines() if line]
+class _Rows:
+    """Reopen normalized shards on each pass without retaining parsed rows."""
+
+    def __init__(self):
+        self.paths: list[Path] = []
+
+    def __iter__(self):
+        for path in self.paths:
+            if not path.exists():
+                continue
+            with path.open() as stream:
+                for line in stream:
+                    if line.rstrip("\r\n"):
+                        yield json.loads(line)
+
+    def __len__(self):
+        return sum(1 for _ in self)
 
 
 def load_arm(index: Index, spec, check_raw: bool = True) -> dict:
     runs = index.runs(spec.spec_hash)
     completed = [r for r in runs if r["status"] == RunStatus.COMPLETED.value]
-    data = {"hands": [], "decisions": [], "observations": [], "raw": []}
+    data = {name: _Rows() for name in ("hands", "decisions", "observations")}
+    data["raw"] = []
     problems = []
     seen_shards = set()
     for run in completed:
@@ -45,7 +59,7 @@ def load_arm(index: Index, spec, check_raw: bool = True) -> dict:
             problems.append(f"raw checksum failed: {run['run_id']}")
             continue
         for name in ("hands", "decisions", "observations"):
-            data[name] += _rows(run_dir / "normalized" / f"{name}.jsonl")
+            data[name].paths.append(run_dir / "normalized" / f"{name}.jsonl")
         if "model" in spec.metrics or "accounting" in spec.metrics:
             data["raw"] += read_raw(run_dir)
     return {
