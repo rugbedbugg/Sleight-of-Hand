@@ -1,0 +1,103 @@
+{
+  "study": "first-bet-knockout-v1",
+  "created_at": "2026-11-27T00:42:23Z",
+  "source_sha": "6b7b55f647f500868631f82727efd9dbe621ed73",
+  "policy_revision": "sha256:4d7bddd1911a453e8db4ad2a3cf0acd6cbd89fe65587c16892f46fac49f54e4f",
+  "purpose": "Measure the total simulated policy effect of removing BET-class range narrowing. Do not qualify a replacement for deployment.",
+  "hypothesis_origin": "Exploratory cause audit of existing E0009 and E0013 traces. Do not reuse those match streams for confirmation.",
+  "intervention": {
+    "control": "fixed-range",
+    "treatment": "no-first-bet",
+    "policy_key": "skip_first_bet_narrowing",
+    "scope": "Skip every BET-class street update on paired and unpaired boards.",
+    "preserved": "Keep the full history, strongest-action classification, preflop filtering, RAISE narrowing, equity backend, 128 samples, hero preflop policy, sizing, pricing and ShoveModel.",
+    "propagation": "Earlier skipped BET-class updates can change weights entering later RAISE updates. Changed decisions, trajectories and later RNG consumption belong to the total policy effect.",
+    "disabled_consumers": [
+      "safe_exploit",
+      "adaptive_range_equity"
+    ]
+  },
+  "budget": {
+    "experiments": 4,
+    "arms": 8,
+    "matches_per_arm_per_opponent": 300,
+    "hands_per_match": 400,
+    "matches": 2400,
+    "hands": 960000,
+    "matches_per_shard": 10,
+    "shards": 240,
+    "workers": 2
+  },
+  "assignment": {
+    "E0015": "wide_value_bettor",
+    "E0016": "tag_simple",
+    "E0017": "random_legal",
+    "E0018": "calling_station"
+  },
+  "seeds": {
+    "namespace": "first-bet-knockout-v1/20261127",
+    "base_seeds": [
+      2026112701,
+      2026112702,
+      2026112703,
+      2026112704
+    ],
+    "pairing": "Use common random numbers within each opponent. Pair by match index. Reset memory and stacks as declared in the execution specs.",
+    "limitation": "Identical seeds do not guarantee aligned equity or action draws after trajectories diverge."
+  },
+  "primary": {
+    "endpoint": "mean paired per-match bb/100 difference",
+    "comparison_arms": [
+      "fixed-range",
+      "no-first-bet"
+    ],
+    "contrast": "no-first-bet minus fixed-range",
+    "main_question_experiment": "E0017",
+    "family": [
+      "E0015",
+      "E0016",
+      "E0017",
+      "E0018"
+    ],
+    "family_size": 4,
+    "family_alpha": 0.05,
+    "correction": "Bonferroni",
+    "two_sided_interval_coverage": 0.9875,
+    "normal_critical_value": 2.4977054744123737,
+    "unit": "One paired 400-hand match difference. Use 300 matched differences per opponent.",
+    "standard_error": "sample_sd(paired_match_differences, ddof=1) / sqrt(300)",
+    "corrected_interval": "mean_bb_per_100 +/- normal_critical_value * se",
+    "classification": "With positive sample variance, classify a corrected interval entirely above zero as IMPROVEMENT_DETECTED and entirely below zero as REGRESSION_DETECTED. Otherwise report INCONCLUSIVE.",
+    "degenerate_variance": "With zero sample variance, report observed differences, action diagnostics and DEGENERATE_VARIANCE. Do not infer population certainty, equivalence or safety from a collapsed interval.",
+    "interpretation": "Apply the declared family correction separately after the run. Native research analyze reports use uncorrected 95% intervals and verdicts. They are not authoritative for this four-contrast family.",
+    "coverage_note": "Treat the normal intervals as nominal approximations. Do not claim guaranteed coverage."
+  },
+  "planning": {
+    "alternative_bb_per_100": 40.0,
+    "paired_match_sd_assumption_bb_per_100": 200.0,
+    "target_power": 0.8,
+    "normal_power_z": 0.8416212335729144,
+    "required_matches_approx": 279,
+    "rounded_fixed_matches": 300,
+    "nominal_half_width_if_assumption_holds": 28.841018560167715,
+    "nominal_power_at_alternative_if_assumption_holds": 0.83307700400943,
+    "assumption_note": "Use SD 200 as an unvalidated planning assumption for this knockout contrast. Historical full-range versus canonical variability does not validate it.",
+    "threshold_note": "Use 40 bb/100 only as the planning alternative. It is not an economic acceptance threshold, noninferiority margin or promotion criterion."
+  },
+  "reference_interpretation": {
+    "value_bettors": "Report the corrected E0015 and E0016 effects separately. Do not average away regressions.",
+    "negative_control": "CallingStation never bets. Expect observed policy identity when no BET-class update exists. This is not a population-equivalence test.",
+    "safety": "No noninferiority margins or safety acceptance rules are declared. Nonsignificant reference effects do not establish safety.",
+    "canonical": "No canonical arm is included. Do not claim recovery relative to canonical from this study."
+  },
+  "diagnostics": "Inspect recorded range configurations and delivered hero requests. Keep filter exposure, same-state policy changes, cross-arm action divergence and economic outcome distinct. Exclude unrevealed opponent cards and future runouts from policy reconstruction.",
+  "limitations": [
+    "The result concerns these scripted opponents under the declared local dealer.",
+    "Fresh match seeds do not establish generalization to unseen opponent behaviors.",
+    "The experiment does not identify a direct mediation effect or allocate the historical return deficit to one component.",
+    "The planning variance and normal approximation may not describe the new intervention."
+  ],
+  "stopping": "Use the fixed execution-spec horizon. Do not extend the campaign, drop family members or retune on these outcomes. Interim looks are non-binding.",
+  "authority_note": "Prepare static local inputs for the user to launch. This sidecar records the analysis protocol. The native execution and analysis commands do not apply its statistical metadata.",
+  "production": "Keep production unchanged. Every outcome remains research evidence only. Do not promote or deploy."
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "workers": 2,
+    "min_free_mib": 1024
+  },
+  "experiments": [
+    {
+      "id": "E0015",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare the fixed-horizon local mechanism test. Run only when the user starts it. Do not promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0015-fixed-range.json",
+          "spec_hash": "a8908853418b0c2e35797af6aa47a05720a74be9fdc7dc75f038e4c6c4d5c0a4"
+        },
+        {
+          "path": "specs/E0015-no-first-bet.json",
+          "spec_hash": "7280a400ee6d32746c0e524235e88dafc86e93f455aa76e65cb2e4cd4b8d8ba4"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0016",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare the fixed-horizon local mechanism test. Run only when the user starts it. Do not promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0016-fixed-range.json",
+          "spec_hash": "9f3deba99d263fbd6e492fa969abf00c7cc194da41611ab954b83affe358671d"
+        },
+        {
+          "path": "specs/E0016-no-first-bet.json",
+          "spec_hash": "34e6a3c23f5a0f114dd4168cc7ab64a1272b6066c711be4ab76f96b8bd388995"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0017",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare the fixed-horizon local mechanism test. Run only when the user starts it. Do not promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0017-fixed-range.json",
+          "spec_hash": "c501d7f7ee4eebc66f3becf2cad19349100f1cef88757ea9fcd375743a890bf7"
+        },
+        {
+          "path": "specs/E0017-no-first-bet.json",
+          "spec_hash": "293a70e88d11f49352a4f594b23068c27edc3c88f3666fcd6339a12eff1e3f60"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0018",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare the fixed-horizon local mechanism test. Run only when the user starts it. Do not promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0018-fixed-range.json",
+          "spec_hash": "c765e58cc291c370b8c6037929fc9e98d403a3c6e3d8c70e57d7fe31bd1c1d62"
+        },
+        {
+          "path": "specs/E0018-no-first-bet.json",
+          "spec_hash": "8ecbd236c261ad03358149b082a3fe5edb0de90f9d7580b5a14cff2f8b0697d5"
+        }
+      ],
+      "depends_on": []
+    }
+  ]
+}

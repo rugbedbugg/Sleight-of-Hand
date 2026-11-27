@@ -1,18 +1,24 @@
 """First-bet knockout isolation, default parity and research configuration."""
 
 import ast
+import json
+import math
 import random
 import subprocess
 import sys
 import tarfile
 from dataclasses import replace
 from pathlib import Path
+from statistics import NormalDist
 from unittest.mock import patch
 
 import pytest
 
 from bots.chipzen.bot import SleightOfHandBot
+from sleight_of_hand.experiments import programme, supervisor
 from sleight_of_hand.experiments.platforms.local import build_soh
+from sleight_of_hand.experiments.runner import match_seeds
+from sleight_of_hand.experiments.spec import dump, load
 from sleight_of_hand.holdem import ranges
 from sleight_of_hand.holdem.agent import HoldemAgent
 from sleight_of_hand.holdem.equity import encode
@@ -34,6 +40,7 @@ from tests.test_range_equity import (
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "76ef3896a2d067549d96cafac3e8354799cf01e8"
 KNOCKOUT = replace(DEFAULT_RANGE, skip_first_bet_narrowing=True)
+STUDY = ROOT / "experiments/first-bet-knockout-v1"
 
 
 def built(s, config=DEFAULT_RANGE):
@@ -305,3 +312,152 @@ print(json.dumps([actions, bot.rng.getstate()], sort_keys=True))
         for path in (source, ROOT)
     ]
     assert outputs[0] == outputs[1]
+
+
+def test_frozen_programme_changes_only_the_knockout_and_keeps_the_fixed_budget():
+    frozen = programme.load(STUDY / "programme.json")
+    study = json.loads((STUDY / "study.json").read_text())
+    opponents = ("wide_value_bettor", "tag_simple", "random_legal", "calling_station")
+    assert frozen.workers == 2 and frozen.min_free_mib == 1024
+    assert [item.experiment_id for item in frozen.items] == [
+        "E0015",
+        "E0016",
+        "E0017",
+        "E0018",
+    ]
+    platform = load(
+        ROOT / "experiments/adaptive-range-v1/specs/E0013-fixed-range.json"
+    ).platform_config
+    matches = hands = shards = 0
+    for index, item in enumerate(frozen.items):
+        assert item.governance == "LOCAL_APPROVED"
+        assert not item.depends_on
+        control, treatment = sorted(item.specs, key=lambda spec: spec.arm)
+        assert (control.arm, treatment.arm) == ("fixed-range", "no-first-bet")
+        left, right = control.to_dict(), treatment.to_dict()
+        assert {key for key in left if left[key] != right[key]} == {
+            "arm",
+            "policy_config",
+        }
+        a, b = control.policy_config, treatment.policy_config
+        assert a.pop("skip_first_bet_narrowing") is False
+        assert b.pop("skip_first_bet_narrowing") is True
+        assert (
+            a
+            == b
+            == {
+                "opponent_memory": True,
+                "range_equity": True,
+                "adaptive_range_equity": False,
+                "safe_exploit": False,
+                "samples": 128,
+            }
+        )
+        for spec in item.specs:
+            assert spec.source_sha == study["source_sha"]
+            assert spec.policy_revision == study["policy_revision"]
+            assert spec.created_at == study["created_at"]
+            assert spec.platform_config == platform
+            assert spec.provenance.value == "LOCAL_SELFPLAY"
+            assert spec.metrics == ("behavior", "outcome")
+            assert len(spec.opponent_cohort) == 1
+            assert spec.opponent_cohort[0].key == opponents[index]
+            assert study["assignment"][item.experiment_id] == opponents[index]
+            assert spec.seed_policy.base_seed == study["seeds"]["base_seeds"][index]
+            assert spec.seed_policy.common_random_numbers
+            assert spec.stopping.min_matches == spec.stopping.max_matches == 300
+            assert spec.stopping.min_hands == spec.stopping.max_hands == 120000
+            assert spec.stopping.hands_per_match == 400
+            assert spec.stopping.matches_per_shard == 10
+            assert spec.stopping.early_stopping == "none"
+            path = STUDY / "specs" / f"{item.experiment_id}-{spec.arm}.json"
+            assert path.read_bytes() == dump(spec)
+            matches += spec.stopping.max_matches
+            hands += spec.stopping.max_hands
+            shards += len(spec.stopping.shards())
+    assert matches == study["budget"]["matches"] == 2400
+    assert hands == study["budget"]["hands"] == 960000
+    assert shards == study["budget"]["shards"] == 240
+    assert study["budget"]["arms"] == 8
+
+
+def test_frozen_study_keeps_the_declared_family_and_nominal_power_assumptions():
+    study = json.loads((STUDY / "study.json").read_text())
+    primary, planning = study["primary"], study["planning"]
+    assert primary["comparison_arms"] == ["fixed-range", "no-first-bet"]
+    assert primary["contrast"] == "no-first-bet minus fixed-range"
+    assert primary["main_question_experiment"] == "E0017"
+    assert primary["family"] == ["E0015", "E0016", "E0017", "E0018"]
+    assert primary["family_size"] == 4
+    assert primary["family_alpha"] == 0.05
+    normal = NormalDist()
+    z = normal.inv_cdf(1 - primary["family_alpha"] / (2 * primary["family_size"]))
+    assert primary["normal_critical_value"] == pytest.approx(z)
+    assert primary["two_sided_interval_coverage"] == 0.9875
+    assert "DEGENERATE_VARIANCE" in primary["degenerate_variance"]
+    assert "uncorrected 95%" in primary["interpretation"]
+    assert planning["alternative_bb_per_100"] == 40
+    assert planning["paired_match_sd_assumption_bb_per_100"] == 200
+    assert planning["target_power"] == 0.8
+    required = math.ceil(
+        (
+            (z + normal.inv_cdf(planning["target_power"]))
+            * planning["paired_match_sd_assumption_bb_per_100"]
+            / planning["alternative_bb_per_100"]
+        )
+        ** 2
+    )
+    assert planning["required_matches_approx"] == required == 279
+    n = planning["rounded_fixed_matches"]
+    assert n == 300 and n >= required
+    se = planning["paired_match_sd_assumption_bb_per_100"] / math.sqrt(n)
+    assert planning["nominal_half_width_if_assumption_holds"] == pytest.approx(z * se)
+    effect = planning["alternative_bb_per_100"] / se
+    power = normal.cdf(effect - z) + normal.cdf(-effect - z)
+    assert planning[
+        "nominal_power_at_alternative_if_assumption_holds"
+    ] == pytest.approx(power)
+
+
+def test_frozen_match_streams_pair_within_opponents_and_are_fresh():
+    frozen = programme.load(STUDY / "programme.json")
+    current = set()
+    for item in frozen.items:
+        control, treatment = item.specs
+        for match in range(control.stopping.max_matches):
+            streams = match_seeds(control, match)
+            assert streams == match_seeds(treatment, match)
+            assert not current.intersection(streams.values())
+            current.update(streams.values())
+    assert len(current) == 4 * 300 * 3
+    for path in (ROOT / "experiments").rglob("*.json"):
+        if path.parent.name != "specs" or STUDY in path.parents:
+            continue
+        previous = load(path)
+        for match in range(previous.stopping.max_matches):
+            assert not current.intersection(match_seeds(previous, match).values())
+
+
+def test_frozen_programme_plans_without_creating_evidence_or_starting_work(
+    tmp_path, monkeypatch
+):
+    study = json.loads((STUDY / "study.json").read_text())
+    source = supervisor.source_state()
+    source["git_head"] = study["source_sha"]
+    source["policy_revision"] = study["policy_revision"]
+    monkeypatch.setattr(supervisor, "source_state", lambda: source)
+    monkeypatch.setattr(supervisor.scheduler, "available_mib", lambda: 4096)
+    root = tmp_path / "untouched"
+    with (
+        patch.object(supervisor.scheduler, "run", side_effect=AssertionError("run")),
+        patch.object(
+            supervisor.analysis, "analyze", side_effect=AssertionError("analyze")
+        ),
+    ):
+        planned = supervisor.plan(programme.load(STUDY / "programme.json"), root)
+    assert not root.exists()
+    for item in planned["items"]:
+        assert item["status"] == "PENDING"
+        assert item["intended_action"] == "RUN"
+        assert item["completed_shards"] == item["running_runs"] == 0
+        assert item["pending_shards"] == 60
