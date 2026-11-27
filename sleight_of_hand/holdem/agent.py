@@ -17,6 +17,7 @@ from sleight_of_hand.holdem.memory import OpponentMemory
 from sleight_of_hand.holdem.opponent import OPEN, RESHOVE, ShoveModel
 from sleight_of_hand.holdem.postflop import RangeDiagnostics
 from sleight_of_hand.holdem.ranges import (
+    DEFAULT_RANGE,
     RangeEstimator,
     checked_overrides,
     equity_vs_range,
@@ -95,6 +96,7 @@ class HoldemAgent:
     against the villain's public-action range from :mod:`.ranges`; off, that
     module is never called. ``adaptive_range_equity`` additionally tempers
     first-bet narrowing with match-local reveal-conditioned evidence.
+    ``skip_first_bet_narrowing`` omits BET-class street updates for an ablation.
     """
 
     def __init__(
@@ -108,6 +110,7 @@ class HoldemAgent:
         safe_exploit: bool = False,
         range_equity: bool = False,
         adaptive_range_equity: bool = False,
+        skip_first_bet_narrowing: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
@@ -117,8 +120,14 @@ class HoldemAgent:
             raise ValueError("range_equity must be a bool")
         if type(adaptive_range_equity) is not bool:
             raise ValueError("adaptive_range_equity must be a bool")
+        if type(skip_first_bet_narrowing) is not bool:
+            raise ValueError("skip_first_bet_narrowing must be a bool")
         if adaptive_range_equity and not range_equity:
             raise ValueError("adaptive_range_equity requires range_equity")
+        if skip_first_bet_narrowing and (not range_equity or adaptive_range_equity):
+            raise ValueError(
+                "skip_first_bet_narrowing requires non-adaptive range_equity"
+            )
         self.params = params.clipped()
         self.rng = rng
         self.samples = samples
@@ -134,7 +143,11 @@ class HoldemAgent:
         self.safe_exploit = safe_exploit
         self.exploit_controller = SafeExploitController(preflop_config)
         self.range_equity = range_equity
-        self.range_estimator = RangeEstimator(preflop_config)
+        self.skip_first_bet_narrowing = skip_first_bet_narrowing
+        range_config = DEFAULT_RANGE
+        if skip_first_bet_narrowing:
+            range_config = replace(DEFAULT_RANGE, skip_first_bet_narrowing=True)
+        self.range_estimator = RangeEstimator(preflop_config, range_config)
         self.adaptive_range_equity = adaptive_range_equity
         self.range_diagnostics = RangeDiagnostics() if adaptive_range_equity else None
 

@@ -39,14 +39,18 @@ class RangeConfig:
     ``bet_top`` and ``raise_top`` are the share of the villain's current
     range, by made-hand strength on that street's board, kept at full weight
     after he bets first or raises over our bet. ``bluff_floor`` is the weight
-    every other combo keeps.
+    every other combo keeps. Set ``skip_first_bet_narrowing`` to omit BET-class
+    street updates.
     """
 
     bet_top: float = 50.0
     raise_top: float = 30.0
     bluff_floor: float = 0.15
+    skip_first_bet_narrowing: bool = False
 
     def __post_init__(self):
+        if type(self.skip_first_bet_narrowing) is not bool:
+            raise ValueError("skip_first_bet_narrowing must be a bool")
         for value in (self.bet_top, self.raise_top):
             if not 0.0 < value <= 100.0:
                 raise ValueError("kept shares must be in (0, 100]")
@@ -71,6 +75,8 @@ class VillainRange:
 def checked_overrides(overrides, config=DEFAULT_RANGE):
     if type(overrides) is not tuple:
         raise ValueError("floor overrides must be an immutable tuple")
+    if config.skip_first_bet_narrowing and overrides:
+        raise ValueError("floor overrides require first-bet narrowing")
     checked = []
     for item in overrides:
         if type(item) is not tuple or len(item) != 3:
@@ -217,6 +223,8 @@ def diagnose_range(
     floors = {(street, kind): value for street, kind, value in overrides}
     tempered = []
     for street, kind in aggression:
+        if kind == BET and config.skip_first_bet_narrowing:
+            continue
         keep = config.raise_top if kind == RAISE else config.bet_top
         board_then = board[: STREETS[street]]
         floor = config.bluff_floor

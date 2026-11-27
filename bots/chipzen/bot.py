@@ -74,6 +74,7 @@ class SleightOfHandBot(HoldemAgent, Bot):
         safe_exploit: bool = False,
         range_equity: bool = False,
         adaptive_range_equity: bool = False,
+        skip_first_bet_narrowing: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
@@ -89,6 +90,7 @@ class SleightOfHandBot(HoldemAgent, Bot):
             safe_exploit=safe_exploit,
             range_equity=range_equity,
             adaptive_range_equity=adaptive_range_equity,
+            skip_first_bet_narrowing=skip_first_bet_narrowing,
         )
         self._seat: int | None = None
         self._accounting_observer = accounting_observer.from_environment()

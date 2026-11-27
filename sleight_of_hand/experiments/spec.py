@@ -35,6 +35,7 @@ POLICY_KEYS = frozenset(
         "safe_exploit",
         "range_equity",
         "adaptive_range_equity",
+        "skip_first_bet_narrowing",
     }
 )
 PARAM_NAMES = frozenset(
@@ -125,10 +126,17 @@ def _policy(config: dict) -> dict:
         raise ValueError("invalid range_equity")
     if type(config.get("adaptive_range_equity", False)) is not bool:
         raise ValueError("invalid adaptive_range_equity")
+    if type(config.get("skip_first_bet_narrowing", False)) is not bool:
+        raise ValueError("invalid skip_first_bet_narrowing")
     if config.get("adaptive_range_equity", False) and (
         not config.get("range_equity", False) or not config.get("opponent_memory", True)
     ):
         raise ValueError("adaptive_range_equity requires range_equity and memory")
+    if config.get("skip_first_bet_narrowing", False) and (
+        not config.get("range_equity", False)
+        or config.get("adaptive_range_equity", False)
+    ):
+        raise ValueError("skip_first_bet_narrowing requires non-adaptive range_equity")
     params = config.get("params", {})
     if type(params) is not dict or not set(params) <= PARAM_NAMES:
         raise ValueError("unknown policy parameters")

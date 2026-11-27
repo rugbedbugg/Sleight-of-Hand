@@ -629,6 +629,9 @@ def build_soh(policy_config: dict, seed: int, observer: bool = False):
             safe_exploit=policy_config.get("safe_exploit", False),
             range_equity=policy_config.get("range_equity", False),
             adaptive_range_equity=policy_config.get("adaptive_range_equity", False),
+            skip_first_bet_narrowing=policy_config.get(
+                "skip_first_bet_narrowing", False
+            ),
         )
     if not policy_config.get("opponent_memory", True):
         bot.opponent_memory = None  # the adapter's supported "no memory" state
