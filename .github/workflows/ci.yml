@@ -86,10 +86,10 @@ jobs:
           ruff format --isolated --check sleight_of_hand/solver_lab tests/test_solver_lab.py
           python -m sleight_of_hand.solver_lab validate sleight_of_hand/solver_lab/data/dataset.json
 
-      - name: Lint range ablations
+      - name: Lint range ablations and specialist contracts
         run: |
-          ruff check --isolated tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py
-          ruff format --isolated --check tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py
+          ruff check --isolated tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py tests/test_specialist_benchmark.py
+          ruff format --isolated --check tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py tests/test_specialist_benchmark.py
 
       - name: Fetch the pinned research teacher
         run: |

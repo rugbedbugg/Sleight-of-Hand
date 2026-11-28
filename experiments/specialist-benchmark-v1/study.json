@@ -1,0 +1,201 @@
+{
+  "study": "specialist-benchmark-v1",
+  "created_at": "2026-11-28T01:07:40Z",
+  "source_sha": "290b26e5ea01a6360dee7071f82fb30de6475e9c",
+  "policy_revision": "sha256:4d7bddd1911a453e8db4ad2a3cf0acd6cbd89fe65587c16892f46fac49f54e4f",
+  "catalogue_hash": "sha256:00a138d3b24a029398b968e52d113768157cea419cdf3b2504c9fe0840cddd10",
+  "purpose": "Select one fixed candidate per scripted opponent on development seeds. Test the locked candidates against canonical and prior references on separate held-out seeds. Do not train an online selector or qualify deployment.",
+  "comparison_scope": "Measure whole-policy effects. Candidate parameters and reference equity implementations can differ. Do not interpret differences as isolated range-information effects.",
+  "evaluation_integrity": {
+    "source_patterns": [
+      "bots/chipzen/*.py",
+      "bots/chipzen/requirements.txt",
+      "sleight_of_hand/**/*.py",
+      "sleight_of_hand/*.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "file_count": 79,
+    "evaluation_revision": "sha256:081f9d1976899da275c76f7b18ff349b3281b7bb039d91653aa6a42a615efb13",
+    "digest_algorithm": "Sort matching repository-relative file paths lexicographically. Concatenate UTF-8 path, NUL, file bytes with CRLF replaced by LF, NUL for each file. Apply SHA-256.",
+    "requirement": "Verify the full source pin and matching evaluation files before development and confirmation. Permit only unrelated metadata or test commits between stages. Include policy, local dealer, opponent scripts, measurement code and locked dependencies. Compare recorded runtime versions across stages.",
+    "enforcement": "Use the static integrity test before launch. Recheck evaluation bytes and development provenance before preparing confirmation inputs. The native worker enforces only policy_revision. Do not treat source_sha metadata as runtime enforcement."
+  },
+  "resources": {
+    "workers": 2,
+    "min_free_mib": 1024
+  },
+  "development": {
+    "programme_digest": "sha256:260529f385a1cb0379c265b864f4a0ec2ea23e0f5f82ba7270782f7d37c87e45",
+    "root": "runs-specialist-benchmark-v1-development",
+    "assignment": {
+      "E0019": "wide_value_bettor",
+      "E0020": "tag_simple",
+      "E0021": "random_legal",
+      "E0022": "calling_station"
+    },
+    "base_seeds": {
+      "E0019": 2026112801,
+      "E0020": 2026112802,
+      "E0021": 2026112803,
+      "E0022": 2026112804
+    },
+    "budget": {
+      "experiments": 4,
+      "arms": 24,
+      "matches_per_arm_per_opponent": 40,
+      "hands_per_match": 400,
+      "matches_per_shard": 10,
+      "matches": 960,
+      "hands": 384000,
+      "shards": 96
+    },
+    "selection": {
+      "eligible_arms": [
+        "profile-pressure",
+        "profile-sharp",
+        "profile-tight",
+        "profile-value"
+      ],
+      "reference_arms": [
+        "canonical",
+        "incumbent"
+      ],
+      "required_complete_arms_per_opponent": 6,
+      "required_matches_per_arm": 40,
+      "required_hands_per_match": 400,
+      "ranking": "highest unrounded mean per-match bb/100",
+      "exact_tie_break": "lexicographically smallest arm",
+      "reference_gate": false,
+      "inferential_claims": false,
+      "fail_closed": [
+        "Require the full verified horizon for all six arms of every opponent.",
+        "Reject missing, duplicate, corrupt or configuration-mismatched evidence.",
+        "Verify raw and derived checksums, source provenance, actual role seeds, match IDs, hand counts and analysis receipts.",
+        "Rank only the four declared candidates. Do not round means before ranking.",
+        "Stop without selection if any required evidence or configuration check fails."
+      ],
+      "winner_lock": {
+        "all_four_before_confirmation": true,
+        "record": [
+          "study_hash",
+          "catalogue_hash",
+          "programme_digest",
+          "evaluation_revision",
+          "development_root",
+          "spec_hashes",
+          "run_ids",
+          "raw_and_derived_checksums",
+          "analysis_receipt_identities",
+          "unrounded_candidate_means",
+          "selected_arm_per_opponent",
+          "complete_selected_policy_configs",
+          "selected_policy_config_hashes"
+        ],
+        "requirement": "Lock all four winners and their evidence identities before observing any confirmation outcomes. Carry each selected configuration unchanged into confirmation."
+      },
+      "interpretation": "Use development only to select catalogue members. Do not claim improvement, safety or a winning formula from development means or native significance verdicts."
+    }
+  },
+  "confirmation": {
+    "authority": "RESERVED_ONLY",
+    "root": "runs-specialist-benchmark-v1-confirmation",
+    "assignment": {
+      "E0023": "wide_value_bettor",
+      "E0024": "tag_simple",
+      "E0025": "random_legal",
+      "E0026": "calling_station"
+    },
+    "development_experiments": {
+      "E0023": "E0019",
+      "E0024": "E0020",
+      "E0025": "E0021",
+      "E0026": "E0022"
+    },
+    "base_seeds": {
+      "E0023": 2026112811,
+      "E0024": 2026112812,
+      "E0025": 2026112813,
+      "E0026": 2026112814
+    },
+    "arms": [
+      "canonical",
+      "incumbent",
+      "locked-candidate"
+    ],
+    "budget": {
+      "experiments": 4,
+      "arms": 12,
+      "matches_per_arm_per_opponent": 220,
+      "hands_per_match": 400,
+      "matches_per_shard": 10,
+      "matches": 2640,
+      "hands": 1056000,
+      "shards": 264
+    },
+    "preparation": "Prepare separate static confirmation inputs only after verifying complete development evidence and locking all four winners. Recheck source integrity, runtime versions, exact configuration hashes and seed disjointness. Do not create confirmation execution authority during development."
+  },
+  "total_budget": {
+    "arms": 36,
+    "matches": 3600,
+    "hands": 1440000,
+    "shards": 360
+  },
+  "seeds": {
+    "namespace": "specialist-benchmark-v1/20261128",
+    "pairing": "Use common role seeds and match indices across arms within each stage and opponent. Reset bot memory per match and stacks per hand as declared by the local adapter.",
+    "freshness": "Require actual soh, opponent and deck seeds to be disjoint across stages and opponents. Check committed specs, all optimizer reservations and available historical registries with read-only access.",
+    "limitation": "Identical seeds do not guarantee aligned equity or action draws after trajectories diverge. Fresh seeds do not establish generalization to unseen opponent behavior."
+  },
+  "primary": {
+    "stage": "confirmation",
+    "endpoint": "mean paired per-match bb/100 difference",
+    "contrast": "locked candidate minus reference",
+    "family": [
+      ["E0023", "canonical"],
+      ["E0023", "incumbent"],
+      ["E0024", "canonical"],
+      ["E0024", "incumbent"],
+      ["E0025", "canonical"],
+      ["E0025", "incumbent"],
+      ["E0026", "canonical"],
+      ["E0026", "incumbent"]
+    ],
+    "family_size": 8,
+    "family_alpha": 0.05,
+    "correction": "Bonferroni",
+    "two_sided_interval_coverage": 0.99375,
+    "normal_critical_value": 2.734368786533176,
+    "unit": "One paired 400-hand match difference. Use 220 matched differences for each contrast.",
+    "standard_error": "sample_sd(paired_match_differences, ddof=1) / sqrt(220)",
+    "corrected_interval": "mean_bb_per_100 +/- normal_critical_value * se",
+    "classification": "With positive sample variance, classify a corrected interval entirely above zero as IMPROVEMENT_DETECTED and entirely below zero as REGRESSION_DETECTED. Otherwise report INCONCLUSIVE.",
+    "degenerate_variance": "With zero sample variance, report observed differences, action diagnostics and DEGENERATE_VARIANCE. Do not report a collapsed inferential interval or claim equivalence or safety.",
+    "validation_rule": "Claim improvement against both references for an opponent only if both corrected lower bounds exceed zero with positive sample variance. If only one comparison qualifies, report only that comparison.",
+    "statistical_authority": "Apply this frozen global eight-contrast calculation separately. Native uncorrected 95% intervals, per-experiment familywise intervals and native verdicts are diagnostic only. They do not govern confirmation claims.",
+    "coverage_note": "Treat the normal intervals as nominal approximations. Do not claim guaranteed coverage.",
+    "pooling": "Report opponents separately. Do not average away regressions or remove family members after seeing results."
+  },
+  "planning": {
+    "alternative_bb_per_100": 50.0,
+    "paired_match_sd_assumption_bb_per_100": 200.0,
+    "target_power_per_contrast": 0.8,
+    "normal_power_z": 0.8416212335729144,
+    "required_matches_approx": 205,
+    "rounded_fixed_matches": 220,
+    "nominal_half_width_if_assumption_holds": 36.870221196088984,
+    "nominal_power_per_contrast_if_assumption_holds": 0.8349048047766241,
+    "assumption_note": "Use SD 200 as an unvalidated planning assumption for each selected-policy contrast. Do not infer this variance from earlier range interventions.",
+    "power_note": "Interpret power per contrast only. Do not treat it as the probability of beating both references or validating all four specialists.",
+    "threshold_note": "Use 50 bb/100 only as the planning alternative. It is not an economic acceptance threshold, noninferiority margin or promotion criterion."
+  },
+  "stopping": "Use fixed horizons. Do not extend stages, add profiles, retune on development outcomes beyond the declared selection, drop family members or inspect held-out outcomes before locking all winners.",
+  "limitations": [
+    "Restrict conclusions to this finite catalogue against these four scripted opponents under this local dealer.",
+    "Do not claim an optimal formula or successful online opponent learning.",
+    "Retain distinct canonical and fixed-range Monte Carlo controls even when their target distributions coincide.",
+    "Do not infer safety from nonsignificant differences. No noninferiority margins are declared."
+  ],
+  "authority_note": "Prepare only static development inputs for the user to launch. Treat this sidecar as a prospective protocol, not an automatic statistical or confirmation-preparation implementation. Do not launch either stage.",
+  "production": "Keep production defaults and all runtime implementations unchanged. Keep adaptive and safe-exploit consumers disabled. Do not promote or deploy."
+}

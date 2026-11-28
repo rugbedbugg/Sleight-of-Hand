@@ -1,0 +1,66 @@
+{
+  "spec": {
+    "arm": "profile-value",
+    "created_at": "2026-11-28T01:07:40Z",
+    "description": "Explore fixed catalogue profiles against random_legal. Select one candidate after the complete development horizon. Reserve claims for separate confirmation. Keep production unchanged.",
+    "experiment_id": "E0021",
+    "game_variant": "nlhe_hu",
+    "metrics": [
+      "behavior",
+      "outcome"
+    ],
+    "opponent_cohort": [
+      {
+        "key": "random_legal",
+        "kind": "script",
+        "platform": "local"
+      }
+    ],
+    "platform": "local",
+    "platform_config": {
+      "accounting_observer": false,
+      "big_blind": 100,
+      "cap_bets_to_effective": false,
+      "pot_convention": "committed",
+      "small_blind": 50,
+      "stack_mode": "reset",
+      "starting_stack": 10000,
+      "to_call_convention": "owed"
+    },
+    "policy_config": {
+      "adaptive_range_equity": false,
+      "historical_prior": null,
+      "opponent_memory": true,
+      "params": {
+        "aggression": 1.0,
+        "bluff_freq": 0.0,
+        "call_threshold": 0.3333333333333333,
+        "steepness": 16.0,
+        "value_bet_threshold": 0.5
+      },
+      "range_equity": false,
+      "safe_exploit": false,
+      "samples": 128,
+      "skip_first_bet_narrowing": false
+    },
+    "policy_revision": "sha256:4d7bddd1911a453e8db4ad2a3cf0acd6cbd89fe65587c16892f46fac49f54e4f",
+    "provenance": "LOCAL_SELFPLAY",
+    "schema_version": 1,
+    "seed_policy": {
+      "base_seed": 2026112803,
+      "common_random_numbers": true
+    },
+    "source_sha": "290b26e5ea01a6360dee7071f82fb30de6475e9c",
+    "stopping": {
+      "early_stopping": "none",
+      "evaluation_interval_matches": 40,
+      "hands_per_match": 400,
+      "matches_per_shard": 10,
+      "max_hands": 16000,
+      "max_matches": 40,
+      "min_hands": 16000,
+      "min_matches": 40
+    }
+  },
+  "spec_hash": "292d1b88fd8737ce71728593e802cdd13c53e15b7fbab5de148c7a2bebfe703b"
+}

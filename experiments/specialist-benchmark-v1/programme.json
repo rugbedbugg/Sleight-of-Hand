@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "workers": 2,
+    "min_free_mib": 1024
+  },
+  "experiments": [
+    {
+      "id": "E0019",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare fixed-catalogue development only. Run only when the user starts it. Reserve confirmation authority until all winners are locked. Do not promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0019-canonical.json",
+          "spec_hash": "434d1c6b8a8a1bf6b2a50878c7cc81ed454031343ae2636d2430d97e22ad1046"
+        },
+        {
+          "path": "specs/E0019-incumbent.json",
+          "spec_hash": "20173aefab1c06c2dbfe4104ff7acc300476a161b8689bca697cf9804cea1357"
+        },
+        {
+          "path": "specs/E0019-profile-pressure.json",
+          "spec_hash": "dfdd597f58f574d2a48cee0831a075533153b85cfee385c6c0104ceb5b933473"
+        },
+        {
+          "path": "specs/E0019-profile-sharp.json",
+          "spec_hash": "a909d5bcf020aea295968b016ca6d74e68b44e47fbddd844a19749c37dc364d9"
+        },
+        {
+          "path": "specs/E0019-profile-tight.json",
+          "spec_hash": "fa204ade0f190869163993de3174263185883d9c52aee6e079bd8bdb7c28abfd"
+        },
+        {
+          "path": "specs/E0019-profile-value.json",
+          "spec_hash": "2a700b0a60216d52e48c32b5d558227299d9859b7f2274cbd6f8a0a7edb19f68"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0020",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare fixed-catalogue development only. Run only when the user starts it. Reserve confirmation authority until all winners are locked. Do not promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0020-canonical.json",
+          "spec_hash": "b05be2c430d05ec281a91d61b3e80375dfeab732d6f2183691eda0429cfc50e7"
+        },
+        {
+          "path": "specs/E0020-incumbent.json",
+          "spec_hash": "28a84b34f17663fd797ba55d4a50ba23e3cff41cd1b02a8a47f1784741ecf665"
+        },
+        {
+          "path": "specs/E0020-profile-pressure.json",
+          "spec_hash": "88309cbb7df9ccd31a73ba00d06c3981a3a03d8ace99bfed7022cd6815d1c60a"
+        },
+        {
+          "path": "specs/E0020-profile-sharp.json",
+          "spec_hash": "640bf088f7d913be8b6e2081fb964a6ac15b07dddd72b1b65f9a5cc36c8611c6"
+        },
+        {
+          "path": "specs/E0020-profile-tight.json",
+          "spec_hash": "719ee83dcf986c26cf4c96a7879a4b86274b9e9b577f907b634b6407423a1327"
+        },
+        {
+          "path": "specs/E0020-profile-value.json",
+          "spec_hash": "c40086437f8cde6298ca3b1e4a297f741a1612b63ffc4cd4331a199d913b14a1"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0021",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare fixed-catalogue development only. Run only when the user starts it. Reserve confirmation authority until all winners are locked. Do not promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0021-canonical.json",
+          "spec_hash": "2776bf7982273e059a02873998071375c6aa30d98828e1b320de584c28085e87"
+        },
+        {
+          "path": "specs/E0021-incumbent.json",
+          "spec_hash": "102dba0912e9d6ddae4a12e1dd513a81a37630681ee2e5aab14d074ec8f36af5"
+        },
+        {
+          "path": "specs/E0021-profile-pressure.json",
+          "spec_hash": "26dd594f05ad13e29562f8363de6c67b7973785bc39c1f60d1424f114dc86ce7"
+        },
+        {
+          "path": "specs/E0021-profile-sharp.json",
+          "spec_hash": "b68108ad339871dca0d0ef53c7c000e8030fe1981379a2ae3e5cd8d70438a1d3"
+        },
+        {
+          "path": "specs/E0021-profile-tight.json",
+          "spec_hash": "c9b1c2bdc5257ed50decbef7489717899718e26a4c557340e9ca2f637c06b163"
+        },
+        {
+          "path": "specs/E0021-profile-value.json",
+          "spec_hash": "292d1b88fd8737ce71728593e802cdd13c53e15b7fbab5de148c7a2bebfe703b"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0022",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare fixed-catalogue development only. Run only when the user starts it. Reserve confirmation authority until all winners are locked. Do not promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0022-canonical.json",
+          "spec_hash": "73fe245c3648d8d5f30aaca782ff0838e1d6298765f9579b06a6bbe39d713f8d"
+        },
+        {
+          "path": "specs/E0022-incumbent.json",
+          "spec_hash": "5c69062e3db992bcefee0a449788b755244b29cd7453063b0582558f4a476879"
+        },
+        {
+          "path": "specs/E0022-profile-pressure.json",
+          "spec_hash": "cc4d13bba7a8e99da654187b94d0eb856aee743ca857b3a474f98736f37a393d"
+        },
+        {
+          "path": "specs/E0022-profile-sharp.json",
+          "spec_hash": "3d2fd79777e702cfc7751ed256641fde0ce7ca00eef64d4f3e408935209bd15b"
+        },
+        {
+          "path": "specs/E0022-profile-tight.json",
+          "spec_hash": "4ae4998e7059f61560935832bcad8adf95f0fac712078d573591f6e7ae8504dc"
+        },
+        {
+          "path": "specs/E0022-profile-value.json",
+          "spec_hash": "fa2c3335e280d17412a1219b83cdbcda648aeefb835f19048416a6efc8c42e91"
+        }
+      ],
+      "depends_on": []
+    }
+  ]
+}

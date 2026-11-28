@@ -1,0 +1,102 @@
+{
+  "catalogue": "specialist-benchmark-v1",
+  "schema_version": 1,
+  "scope": "Compare a finite catalogue of fixed research policies. Do not claim learned opponent models, calibrated likelihoods or optimal best responses.",
+  "common_policy": {
+    "opponent_memory": true,
+    "samples": 128,
+    "historical_prior": null,
+    "safe_exploit": false,
+    "adaptive_range_equity": false
+  },
+  "reference_params": {
+    "value_bet_threshold": 0.55,
+    "call_threshold": 0.35,
+    "bluff_freq": 0.15,
+    "aggression": 0.8,
+    "steepness": 8.0
+  },
+  "canonical_range": {
+    "range_equity": false,
+    "skip_first_bet_narrowing": false
+  },
+  "profiles": {
+    "profile-value": {
+      "value_bet_threshold": 0.5,
+      "call_threshold": 0.3333333333333333,
+      "bluff_freq": 0.0,
+      "aggression": 1.0,
+      "steepness": 16.0
+    },
+    "profile-pressure": {
+      "value_bet_threshold": 0.5,
+      "call_threshold": 0.35,
+      "bluff_freq": 0.25,
+      "aggression": 0.95,
+      "steepness": 12.0
+    },
+    "profile-tight": {
+      "value_bet_threshold": 0.6,
+      "call_threshold": 0.4,
+      "bluff_freq": 0.05,
+      "aggression": 0.75,
+      "steepness": 12.0
+    },
+    "profile-sharp": {
+      "value_bet_threshold": 0.55,
+      "call_threshold": 0.35,
+      "bluff_freq": 0.15,
+      "aggression": 0.8,
+      "steepness": 16.0
+    }
+  },
+  "opponents": {
+    "wide_value_bettor": {
+      "candidate_range": {
+        "range_equity": true,
+        "skip_first_bet_narrowing": false
+      },
+      "incumbent_range": {
+        "range_equity": true,
+        "skip_first_bet_narrowing": false
+      },
+      "hypothesis": "Retain the fixed action-conditioned range proxy against value bets and bluffs. Explore betting responses without claiming calibrated opponent likelihoods."
+    },
+    "tag_simple": {
+      "candidate_range": {
+        "range_equity": true,
+        "skip_first_bet_narrowing": false
+      },
+      "incumbent_range": {
+        "range_equity": true,
+        "skip_first_bet_narrowing": false
+      },
+      "hypothesis": "Retain the fixed action-conditioned range proxy against the tighter value bettor. Explore betting responses without changing the range formula."
+    },
+    "random_legal": {
+      "candidate_range": {
+        "range_equity": false,
+        "skip_first_bet_narrowing": false
+      },
+      "incumbent_range": {
+        "range_equity": true,
+        "skip_first_bet_narrowing": true
+      },
+      "hypothesis": "Use canonical uniform equity for candidates because scripted action choices do not depend on cards. Retain the BET-class knockout as a previously tested reference."
+    },
+    "calling_station": {
+      "candidate_range": {
+        "range_equity": false,
+        "skip_first_bet_narrowing": false
+      },
+      "incumbent_range": {
+        "range_equity": true,
+        "skip_first_bet_narrowing": false
+      },
+      "hypothesis": "Use canonical uniform equity for candidates against the card-independent passive script. Retain both Monte Carlo implementations as distinct controls."
+    }
+  },
+  "construction": "Assign configurations explicitly through lab specs. Combine common_policy with the declared range flags and the complete parameter vector. Do not dispatch runtime strategy by opponent name.",
+  "reference_note": "Use incumbent to mean a prior tested reference. Do not imply that it is the best existing policy.",
+  "behavior_note": "Treat profile names as heuristic labels. Setting bluff_freq to zero does not eliminate weak-hand raises because the sigmoid tail remains. Aggression changes action probabilities and sizing. Retain pricing, hero preflop rules and ShoveModel."
+}
