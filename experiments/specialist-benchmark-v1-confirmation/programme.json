@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "workers": 2,
+    "min_free_mib": 1024
+  },
+  "experiments": [
+    {
+      "id": "E0023",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare the locked held-out confirmation after the complete development audit. Run only when the user starts it. Do not retune, promote or deploy.",
+      "specs": [
+        {"path": "specs/E0023-canonical.json", "spec_hash": "57a9cd803b80c2e9792916d8b83f22d543100dc09d52c9eeed2879c30fa22e81"},
+        {"path": "specs/E0023-incumbent.json", "spec_hash": "cda7d83a9ba3d013077f0b8dd8051cfda4930bd6a6135de7bc3657c33959211c"},
+        {"path": "specs/E0023-profile-value.json", "spec_hash": "c00ea0b2014b6d7afcd7a0411854009044b355c7167fc3be02e2b3b37c315723"}
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0024",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare the locked held-out confirmation after the complete development audit. Run only when the user starts it. Do not retune, promote or deploy.",
+      "specs": [
+        {"path": "specs/E0024-canonical.json", "spec_hash": "a9b787a5cce8aa667ab8291f7c22e727ed71eace4aef06f5145215d49737cc26"},
+        {"path": "specs/E0024-incumbent.json", "spec_hash": "8af356590237e3d32e9ea8fcac930eaf083f1a3662e11ad373e09e3a02379a13"},
+        {"path": "specs/E0024-profile-sharp.json", "spec_hash": "58a5dc0c838f160079b19dc9a6ed77038dd0e6333000e1884435f2285abd6d8b"}
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0025",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare the locked held-out confirmation after the complete development audit. Run only when the user starts it. Do not retune, promote or deploy.",
+      "specs": [
+        {"path": "specs/E0025-canonical.json", "spec_hash": "7f2478bd587cef5f79ba7dd9b746e8366a6dd4693e9c6979c45934374c945802"},
+        {"path": "specs/E0025-incumbent.json", "spec_hash": "8706f60526c759ea90c6352aeb281784ae31c37787bdc0f7a42a5012b22fb53c"},
+        {"path": "specs/E0025-profile-value.json", "spec_hash": "65df5e9081d4c33b4a04cd8fffe02ace72bf718b9637bc0c86c07a0b5dafa722"}
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0026",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare the locked held-out confirmation after the complete development audit. Run only when the user starts it. Do not retune, promote or deploy.",
+      "specs": [
+        {"path": "specs/E0026-canonical.json", "spec_hash": "ee26ac42d68f55b26507fa916d2cf93dcb57d30c645811caa0a2e90f8ff30425"},
+        {"path": "specs/E0026-incumbent.json", "spec_hash": "4c81be0dad860310d3042ea97ede001f0656c643bc88cd73c7a0fca01da512c6"},
+        {"path": "specs/E0026-profile-value.json", "spec_hash": "67b45831f7de1d19ac65f97f729f33a49f4c345e6bb1b0aa5a8b1d48f90b1db7"}
+      ],
+      "depends_on": []
+    }
+  ]
+}

@@ -22,7 +22,9 @@ from sleight_of_hand.policy.heuristic import DEFAULT_PARAMS, PolicyParams
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT / "experiments/specialist-benchmark-v1"
+CONFIRMATION = ROOT / "experiments/specialist-benchmark-v1-confirmation"
 SOURCE = "290b26e5ea01a6360dee7071f82fb30de6475e9c"
+FROZEN = "8cdd6d53decca79147b01db2bcc1f4c5469ccec4"
 OPPONENTS = ("wide_value_bettor", "tag_simple", "random_legal", "calling_station")
 PROFILES = {
     "profile-value": (0.5, 1 / 3, 0.0, 1.0, 16.0),
@@ -34,6 +36,30 @@ PROFILES = {
 
 def metadata():
     return json.loads((STUDY / "study.json").read_text())
+
+
+def approved_spec_hashes():
+    study = metadata()
+    authorities = [(STUDY / "programme.json", study["development"]["programme_digest"])]
+    if (CONFIRMATION / "handoff.json").exists():
+        handoff = json.loads((CONFIRMATION / "handoff.json").read_text())
+        lock = json.loads((CONFIRMATION / "winner-lock.json").read_text())
+        assert handoff["development_study_hash"] == "sha256:" + sha256(canonical(study))
+        assert handoff["winner_lock_hash"] == "sha256:" + sha256(canonical(lock))
+        authorities.append(
+            (CONFIRMATION / "programme.json", handoff["programme_digest"])
+        )
+    result = set()
+    for path, digest in authorities:
+        approved = programme.load(path)
+        assert approved.digest == digest
+        result.update(s.spec_hash for item in approved.items for s in item.specs)
+    return result
+
+
+def historical_specs(root):
+    approved = approved_spec_hashes()
+    return [spec for spec in registered_specs(root) if spec.spec_hash not in approved]
 
 
 def streams(spec):
@@ -95,11 +121,7 @@ def registry_files(path):
 
 
 def registered_specs(root):
-    study = metadata()
-    excluded = {study[phase]["root"] for phase in ("development", "confirmation")}
     for path in sorted(root.glob("runs*/index.sqlite")):
-        if path.parent.name in excluded:
-            continue
         before = registry_files(path)
         if any(
             before.get(suffix, {}).get("size", 0) for suffix in ("-wal", "-journal")
@@ -393,18 +415,51 @@ def test_actual_role_match_streams_pair_and_reserve_disjoint_confirmation():
             expected = runner.match_seeds(control, match)
             assert all(runner.match_seeds(s, match) == expected for s in others)
     current = reserved_streams()
+    approved = approved_spec_hashes()
     assert len(current) == 4 * (40 + 220) * 3 == 3120
     for path in (ROOT / "experiments").rglob("*.json"):
-        if path.parent.name == "specs" and STUDY not in path.parents:
-            assert not current.intersection(streams(load(path))), path
+        if path.parent.name == "specs":
+            spec = load(path)
+            if spec.spec_hash not in approved:
+                assert not current.intersection(streams(spec)), path
     for path in sorted((ROOT / "experiments").glob("O*.json")):
         assert not current.intersection(campaign.streams(campaign.load(path))), path
 
 
 def test_available_historical_registries_have_no_reserved_stream_collisions():
     current = reserved_streams()
-    for spec in registered_specs(ROOT):
+    for spec in historical_specs(ROOT):
         assert not current.intersection(streams(spec)), spec.spec_hash
+
+
+@pytest.mark.parametrize(
+    "directory",
+    [
+        "runs-specialist-benchmark-v1-development",
+        "runs-specialist-benchmark-v1-developmen",
+    ],
+)
+def test_registry_exemptions_use_exact_approved_identity_not_root_or_experiment(
+    tmp_path, directory
+):
+    path = tmp_path / directory / "index.sqlite"
+    path.parent.mkdir()
+    original = load(STUDY / "specs/E0019-profile-value.json")
+    value = original.to_dict()
+    value["seed_policy"]["base_seed"] += 1
+    modified = ExperimentSpec.from_dict(value)
+    assert modified.experiment_id == original.experiment_id
+    assert modified.arm == original.arm and modified.spec_hash != original.spec_hash
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("CREATE TABLE specs (spec_json TEXT NOT NULL)")
+        db.execute("CREATE TABLE runs (status TEXT NOT NULL)")
+        db.executemany(
+            "INSERT INTO specs VALUES (?)",
+            [(canonical(s.to_dict()).decode(),) for s in (original, modified)],
+        )
+        db.commit()
+    assert list(registered_specs(tmp_path)) == [original, modified]
+    assert historical_specs(tmp_path) == [modified]
 
 
 @pytest.mark.parametrize("journal_mode", ["delete", "wal"])
@@ -569,10 +624,18 @@ def test_historical_study_inputs_remain_unchanged():
             "--",
             "experiments",
             ":(exclude)experiments/specialist-benchmark-v1",
+            ":(exclude)experiments/specialist-benchmark-v1-confirmation",
         ],
         cwd=ROOT,
         check=True,
     )
+    paths = sorted(STUDY.rglob("*.json"))
+    assert len(paths) == 27
+    for path in paths:
+        relative = path.relative_to(ROOT).as_posix()
+        assert path.read_bytes() == subprocess.check_output(
+            ["git", "show", f"{FROZEN}:{relative}"], cwd=ROOT
+        )
 
 
 def test_development_plan_and_absolute_path_status_do_not_create_or_run_evidence(

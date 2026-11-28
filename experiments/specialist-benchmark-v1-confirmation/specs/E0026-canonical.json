@@ -1,0 +1,66 @@
+{
+  "spec": {
+    "arm": "canonical",
+    "created_at": "2026-11-28T12:27:32Z",
+    "description": "Confirm the locked specialist against calling_station. Compare the selected candidate separately with canonical and incumbent. Apply the frozen global eight-contrast protocol. Keep production unchanged.",
+    "experiment_id": "E0026",
+    "game_variant": "nlhe_hu",
+    "metrics": [
+      "behavior",
+      "outcome"
+    ],
+    "opponent_cohort": [
+      {
+        "key": "calling_station",
+        "kind": "script",
+        "platform": "local"
+      }
+    ],
+    "platform": "local",
+    "platform_config": {
+      "accounting_observer": false,
+      "big_blind": 100,
+      "cap_bets_to_effective": false,
+      "pot_convention": "committed",
+      "small_blind": 50,
+      "stack_mode": "reset",
+      "starting_stack": 10000,
+      "to_call_convention": "owed"
+    },
+    "policy_config": {
+      "adaptive_range_equity": false,
+      "historical_prior": null,
+      "opponent_memory": true,
+      "params": {
+        "aggression": 0.8,
+        "bluff_freq": 0.15,
+        "call_threshold": 0.35,
+        "steepness": 8.0,
+        "value_bet_threshold": 0.55
+      },
+      "range_equity": false,
+      "safe_exploit": false,
+      "samples": 128,
+      "skip_first_bet_narrowing": false
+    },
+    "policy_revision": "sha256:4d7bddd1911a453e8db4ad2a3cf0acd6cbd89fe65587c16892f46fac49f54e4f",
+    "provenance": "LOCAL_SELFPLAY",
+    "schema_version": 1,
+    "seed_policy": {
+      "base_seed": 2026112814,
+      "common_random_numbers": true
+    },
+    "source_sha": "290b26e5ea01a6360dee7071f82fb30de6475e9c",
+    "stopping": {
+      "early_stopping": "none",
+      "evaluation_interval_matches": 220,
+      "hands_per_match": 400,
+      "matches_per_shard": 10,
+      "max_hands": 88000,
+      "max_matches": 220,
+      "min_hands": 88000,
+      "min_matches": 220
+    }
+  },
+  "spec_hash": "ee26ac42d68f55b26507fa916d2cf93dcb57d30c645811caa0a2e90f8ff30425"
+}

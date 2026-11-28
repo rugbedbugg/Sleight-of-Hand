@@ -1,0 +1,297 @@
+{
+  "lock_schema_version": 1,
+  "locked_at": "2026-11-28T12:23:43Z",
+  "audit": "PASS",
+  "study_hash": "sha256:affd14809b6a2b15480a074999752cc6ccf1db47efa3b15e4fa078ef7b75e63f",
+  "catalogue_hash": "sha256:00a138d3b24a029398b968e52d113768157cea419cdf3b2504c9fe0840cddd10",
+  "programme_digest": "sha256:260529f385a1cb0379c265b864f4a0ec2ea23e0f5f82ba7270782f7d37c87e45",
+  "source_sha": "290b26e5ea01a6360dee7071f82fb30de6475e9c",
+  "evaluation_revision": "sha256:081f9d1976899da275c76f7b18ff349b3281b7bb039d91653aa6a42a615efb13",
+  "policy_revision": "sha256:4d7bddd1911a453e8db4ad2a3cf0acd6cbd89fe65587c16892f46fac49f54e4f",
+  "declared_development_root": "runs-specialist-benchmark-v1-development",
+  "development_root": "runs-specialist-benchmark-v1-developmen",
+  "root_deviation": "Use the actual typo root as a storage-path deviation only. Preserve it in place. Do not merge or rename roots. All frozen specs, seeds and horizons remain unchanged.",
+  "spec_hashes": {
+    "E0019": {
+      "canonical": "434d1c6b8a8a1bf6b2a50878c7cc81ed454031343ae2636d2430d97e22ad1046",
+      "incumbent": "20173aefab1c06c2dbfe4104ff7acc300476a161b8689bca697cf9804cea1357",
+      "profile-pressure": "dfdd597f58f574d2a48cee0831a075533153b85cfee385c6c0104ceb5b933473",
+      "profile-sharp": "a909d5bcf020aea295968b016ca6d74e68b44e47fbddd844a19749c37dc364d9",
+      "profile-tight": "fa204ade0f190869163993de3174263185883d9c52aee6e079bd8bdb7c28abfd",
+      "profile-value": "2a700b0a60216d52e48c32b5d558227299d9859b7f2274cbd6f8a0a7edb19f68"
+    },
+    "E0020": {
+      "canonical": "b05be2c430d05ec281a91d61b3e80375dfeab732d6f2183691eda0429cfc50e7",
+      "incumbent": "28a84b34f17663fd797ba55d4a50ba23e3cff41cd1b02a8a47f1784741ecf665",
+      "profile-pressure": "88309cbb7df9ccd31a73ba00d06c3981a3a03d8ace99bfed7022cd6815d1c60a",
+      "profile-sharp": "640bf088f7d913be8b6e2081fb964a6ac15b07dddd72b1b65f9a5cc36c8611c6",
+      "profile-tight": "719ee83dcf986c26cf4c96a7879a4b86274b9e9b577f907b634b6407423a1327",
+      "profile-value": "c40086437f8cde6298ca3b1e4a297f741a1612b63ffc4cd4331a199d913b14a1"
+    },
+    "E0021": {
+      "canonical": "2776bf7982273e059a02873998071375c6aa30d98828e1b320de584c28085e87",
+      "incumbent": "102dba0912e9d6ddae4a12e1dd513a81a37630681ee2e5aab14d074ec8f36af5",
+      "profile-pressure": "26dd594f05ad13e29562f8363de6c67b7973785bc39c1f60d1424f114dc86ce7",
+      "profile-sharp": "b68108ad339871dca0d0ef53c7c000e8030fe1981379a2ae3e5cd8d70438a1d3",
+      "profile-tight": "c9b1c2bdc5257ed50decbef7489717899718e26a4c557340e9ca2f637c06b163",
+      "profile-value": "292d1b88fd8737ce71728593e802cdd13c53e15b7fbab5de148c7a2bebfe703b"
+    },
+    "E0022": {
+      "canonical": "73fe245c3648d8d5f30aaca782ff0838e1d6298765f9579b06a6bbe39d713f8d",
+      "incumbent": "5c69062e3db992bcefee0a449788b755244b29cd7453063b0582558f4a476879",
+      "profile-pressure": "cc4d13bba7a8e99da654187b94d0eb856aee743ca857b3a474f98736f37a393d",
+      "profile-sharp": "3d2fd79777e702cfc7751ed256641fde0ce7ca00eef64d4f3e408935209bd15b",
+      "profile-tight": "4ae4998e7059f61560935832bcad8adf95f0fac712078d573591f6e7ae8504dc",
+      "profile-value": "fa2c3335e280d17412a1219b83cdbcda648aeefb835f19048416a6efc8c42e91"
+    }
+  },
+  "run_ids": [
+    "E0019.canonical.434d1c6b8a8a.s000000-000010.20261128T014912Z.4139176",
+    "E0019.canonical.434d1c6b8a8a.s000010-000020.20261128T015554Z.4139176",
+    "E0019.canonical.434d1c6b8a8a.s000020-000030.20261128T020317Z.4139173",
+    "E0019.canonical.434d1c6b8a8a.s000030-000040.20261128T021147Z.4139176",
+    "E0019.incumbent.20173aefab1c.s000000-000010.20261128T014912Z.4139173",
+    "E0019.incumbent.20173aefab1c.s000010-000020.20261128T015705Z.4139176",
+    "E0019.incumbent.20173aefab1c.s000020-000030.20261128T020425Z.4139173",
+    "E0019.incumbent.20173aefab1c.s000030-000040.20261128T021258Z.4139176",
+    "E0019.profile-pressure.dfdd597f58f5.s000000-000010.20261128T015023Z.4139176",
+    "E0019.profile-pressure.dfdd597f58f5.s000010-000020.20261128T015741Z.4139173",
+    "E0019.profile-pressure.dfdd597f58f5.s000020-000030.20261128T020555Z.4139176",
+    "E0019.profile-pressure.dfdd597f58f5.s000030-000040.20261128T021325Z.4139173",
+    "E0019.profile-sharp.a909d5bcf020.s000000-000010.20261128T015214Z.4139173",
+    "E0019.profile-sharp.a909d5bcf020.s000010-000020.20261128T020009Z.4139176",
+    "E0019.profile-sharp.a909d5bcf020.s000020-000030.20261128T020734Z.4139173",
+    "E0019.profile-sharp.a909d5bcf020.s000030-000040.20261128T021609Z.4139173",
+    "E0019.profile-tight.fa204ade0f19.s000000-000010.20261128T015300Z.4139176",
+    "E0019.profile-tight.fa204ade0f19.s000010-000020.20261128T020020Z.4139173",
+    "E0019.profile-tight.fa204ade0f19.s000020-000030.20261128T020838Z.4139176",
+    "E0019.profile-tight.fa204ade0f19.s000030-000040.20261128T021610Z.4139176",
+    "E0019.profile-value.2a700b0a6021.s000000-000010.20261128T015458Z.4139173",
+    "E0019.profile-value.2a700b0a6021.s000010-000020.20261128T020308Z.4139176",
+    "E0019.profile-value.2a700b0a6021.s000020-000030.20261128T021030Z.4139173",
+    "E0019.profile-value.2a700b0a6021.s000030-000040.20261128T063116Z.4139173",
+    "E0020.canonical.b05be2c430d0.s000000-000010.20261128T063444Z.411118",
+    "E0020.canonical.b05be2c430d0.s000010-000020.20261128T063919Z.411118",
+    "E0020.canonical.b05be2c430d0.s000020-000030.20261128T064348Z.411115",
+    "E0020.canonical.b05be2c430d0.s000030-000040.20261128T064854Z.411118",
+    "E0020.incumbent.28a84b34f176.s000000-000010.20261128T063444Z.411115",
+    "E0020.incumbent.28a84b34f176.s000010-000020.20261128T064006Z.411118",
+    "E0020.incumbent.28a84b34f176.s000020-000030.20261128T064437Z.411115",
+    "E0020.incumbent.28a84b34f176.s000030-000040.20261128T064943Z.411118",
+    "E0020.profile-pressure.88309cbb7df9.s000000-000010.20261128T063545Z.411118",
+    "E0020.profile-pressure.88309cbb7df9.s000010-000020.20261128T064025Z.411115",
+    "E0020.profile-pressure.88309cbb7df9.s000020-000030.20261128T064530Z.411118",
+    "E0020.profile-pressure.88309cbb7df9.s000030-000040.20261128T065004Z.411115",
+    "E0020.profile-sharp.640bf088f7d9.s000000-000010.20261128T063657Z.411115",
+    "E0020.profile-sharp.640bf088f7d9.s000010-000020.20261128T064159Z.411118",
+    "E0020.profile-sharp.640bf088f7d9.s000020-000030.20261128T064629Z.411115",
+    "E0020.profile-sharp.640bf088f7d9.s000030-000040.20261128T065134Z.411118",
+    "E0020.profile-tight.719ee83dcf98.s000000-000010.20261128T063732Z.411118",
+    "E0020.profile-tight.719ee83dcf98.s000010-000020.20261128T064200Z.411115",
+    "E0020.profile-tight.719ee83dcf98.s000020-000030.20261128T064703Z.411118",
+    "E0020.profile-tight.719ee83dcf98.s000030-000040.20261128T065140Z.411115",
+    "E0020.profile-value.c40086437f8c.s000000-000010.20261128T063846Z.411115",
+    "E0020.profile-value.c40086437f8c.s000010-000020.20261128T064347Z.411118",
+    "E0020.profile-value.c40086437f8c.s000020-000030.20261128T064814Z.411115",
+    "E0020.profile-value.c40086437f8c.s000030-000040.20261128T065312Z.411118",
+    "E0021.canonical.2776bf798227.s000000-000010.20261128T065515Z.712740",
+    "E0021.canonical.2776bf798227.s000010-000020.20261128T065903Z.712740",
+    "E0021.canonical.2776bf798227.s000020-000030.20261128T070252Z.712744",
+    "E0021.canonical.2776bf798227.s000030-000040.20261128T070709Z.712740",
+    "E0021.incumbent.102dba0912e9.s000000-000010.20261128T065515Z.712744",
+    "E0021.incumbent.102dba0912e9.s000010-000020.20261128T065942Z.712744",
+    "E0021.incumbent.102dba0912e9.s000020-000030.20261128T070358Z.712740",
+    "E0021.incumbent.102dba0912e9.s000030-000040.20261128T070743Z.712744",
+    "E0021.profile-pressure.26dd594f05ad.s000000-000010.20261128T065632Z.712740",
+    "E0021.profile-pressure.26dd594f05ad.s000010-000020.20261128T070019Z.712740",
+    "E0021.profile-pressure.26dd594f05ad.s000020-000030.20261128T070410Z.712744",
+    "E0021.profile-pressure.26dd594f05ad.s000030-000040.20261128T070825Z.712740",
+    "E0021.profile-sharp.b68108ad3398.s000000-000010.20261128T065710Z.712744",
+    "E0021.profile-sharp.b68108ad3398.s000010-000020.20261128T070131Z.712740",
+    "E0021.profile-sharp.b68108ad3398.s000020-000030.20261128T070519Z.712744",
+    "E0021.profile-sharp.b68108ad3398.s000030-000040.20261128T070936Z.712740",
+    "E0021.profile-tight.c9b1c2bdc525.s000000-000010.20261128T065744Z.712740",
+    "E0021.profile-tight.c9b1c2bdc525.s000010-000020.20261128T070136Z.712744",
+    "E0021.profile-tight.c9b1c2bdc525.s000020-000030.20261128T070551Z.712740",
+    "E0021.profile-tight.c9b1c2bdc525.s000030-000040.20261128T070944Z.712744",
+    "E0021.profile-value.292d1b88fd87.s000000-000010.20261128T065829Z.712744",
+    "E0021.profile-value.292d1b88fd87.s000010-000020.20261128T070249Z.712740",
+    "E0021.profile-value.292d1b88fd87.s000020-000030.20261128T070634Z.712744",
+    "E0021.profile-value.292d1b88fd87.s000030-000040.20261128T071054Z.712740",
+    "E0022.canonical.73fe245c3648.s000000-000010.20261128T071244Z.969822",
+    "E0022.canonical.73fe245c3648.s000010-000020.20261128T071955Z.969822",
+    "E0022.canonical.73fe245c3648.s000020-000030.20261128T072656Z.969822",
+    "E0022.canonical.73fe245c3648.s000030-000040.20261128T073355Z.969822",
+    "E0022.incumbent.5c69062e3db9.s000000-000010.20261128T071244Z.969819",
+    "E0022.incumbent.5c69062e3db9.s000010-000020.20261128T072039Z.969819",
+    "E0022.incumbent.5c69062e3db9.s000020-000030.20261128T072823Z.969819",
+    "E0022.incumbent.5c69062e3db9.s000030-000040.20261128T073606Z.969819",
+    "E0022.profile-pressure.cc4d13bba7a8.s000000-000010.20261128T071504Z.969822",
+    "E0022.profile-pressure.cc4d13bba7a8.s000010-000020.20261128T072217Z.969822",
+    "E0022.profile-pressure.cc4d13bba7a8.s000020-000030.20261128T072917Z.969822",
+    "E0022.profile-pressure.cc4d13bba7a8.s000030-000040.20261128T073615Z.969822",
+    "E0022.profile-sharp.3d2fd79777e7.s000000-000010.20261128T071544Z.969819",
+    "E0022.profile-sharp.3d2fd79777e7.s000010-000020.20261128T072341Z.969819",
+    "E0022.profile-sharp.3d2fd79777e7.s000020-000030.20261128T073123Z.969819",
+    "E0022.profile-sharp.3d2fd79777e7.s000030-000040.20261128T073839Z.969822",
+    "E0022.profile-tight.4ae4998e7059.s000000-000010.20261128T071731Z.969822",
+    "E0022.profile-tight.4ae4998e7059.s000010-000020.20261128T072438Z.969822",
+    "E0022.profile-tight.4ae4998e7059.s000020-000030.20261128T073133Z.969822",
+    "E0022.profile-tight.4ae4998e7059.s000030-000040.20261128T073909Z.969819",
+    "E0022.profile-value.fa2c3335e280.s000000-000010.20261128T071811Z.969819",
+    "E0022.profile-value.fa2c3335e280.s000010-000020.20261128T072601Z.969819",
+    "E0022.profile-value.fa2c3335e280.s000020-000030.20261128T073344Z.969819",
+    "E0022.profile-value.fa2c3335e280.s000030-000040.20261128T074101Z.969822"
+  ],
+  "raw_and_derived_checksums": {
+    "canonicalization": "UTF-8 JSON with sorted object keys, compact separators and ensure_ascii=true, as experiments.model.canonical. Hash the bytes without a trailing newline.",
+    "ordering": "Sort the 96 entry objects lexicographically by run_id. Require unique run IDs and exact correspondence with run_ids, indexed runs, run directories and declared shards.",
+    "entry_fields": ["run_id", "spec_hash", "shard", "manifest_sha256", "checksums"],
+    "reconstruction": "Read each retained runs/<run_id>/manifest.json. Copy run_id, spec_hash, shard and the complete checksums object. Compute manifest_sha256 from its exact file bytes. Reject missing, extra or changed entries.",
+    "sha256": "c19f4a29e5068919c06cfc0e05b4c34d143eaf12ff19022632ae4a3f68f571b8",
+    "runs": 96
+  },
+  "manifest_inventory": {
+    "material": "canonical sorted list of [run_id, manifest file SHA-256]",
+    "sha256": "b780f41d0b1491713fa24f6a609c57a963492ab330f31071c7443b7bb3f0570b",
+    "runs": 96
+  },
+  "analysis_receipt_identities": {
+    "E0019": {
+      "evidence_key": "987d33b7289aee7ea9a6f09b8bcbccae1f6cdf5d46cc45089313352070c37988",
+      "report_sha256": "d9a12695becb5f7e020f85bc384c80c39cfad502acd974a224c9a02fe0d9ab04",
+      "receipt_sha256": "2cd8441520888b94e7fbe3d4e5e802ae807bf819698e0ddbec3ab59e33938157"
+    },
+    "E0020": {
+      "evidence_key": "be288fdaecb2baa2a2bd9bd71778a74abee677b1c72532d2c0d56c79b076c99b",
+      "report_sha256": "f1c5dcd393df095a25ddd1aee5e6b3fee49988f43b72ba962890a5f2a30d707a",
+      "receipt_sha256": "fd558d5624674bf1b05b0acfeaf33f59fddd64e7830749f53cef17f7ae21104b"
+    },
+    "E0021": {
+      "evidence_key": "9efc0cb3faccec96d80e31bca8ed5a552223858d5009d0add6dda09e63e5fc7c",
+      "report_sha256": "4a14bbb03a115b8ddd2a9427e22084da9304e97206bdd7c71a6a2f8421d3a5d1",
+      "receipt_sha256": "f01478344e1da164bb949c02d1308667eb6e8e77a6b4cbd4ffffab18ede7e79c"
+    },
+    "E0022": {
+      "evidence_key": "11aaee98703932311f94a67a742c1485e78c3fd9eb09ee7e803acef0588d9eef",
+      "report_sha256": "2511dc5bbcde8ec28d1607c4376175482ea047043528bd7334a1891e4d597bdd",
+      "receipt_sha256": "9c871b123a0156c281caac018a0192bc798115ead993db39d3339c7c31b3abf6"
+    }
+  },
+  "unrounded_candidate_means": {
+    "E0019": {"profile-pressure": 108.054875, "profile-sharp": 133.276125, "profile-tight": 111.2084375, "profile-value": 136.6475},
+    "E0020": {"profile-pressure": 31.0116875, "profile-sharp": 80.154375, "profile-tight": 64.03, "profile-value": 62.2065625},
+    "E0021": {"profile-pressure": 681.407875, "profile-sharp": 619.785625, "profile-tight": 495.028625, "profile-value": 721.0203125},
+    "E0022": {"profile-pressure": 928.5798125, "profile-sharp": 532.77425, "profile-tight": 393.8058125, "profile-value": 1219.834375}
+  },
+  "exact_candidate_means": {
+    "E0019": {
+      "profile-pressure": {"numerator": 864439, "denominator": 8000},
+      "profile-sharp": {"numerator": 1066209, "denominator": 8000},
+      "profile-tight": {"numerator": 355867, "denominator": 3200},
+      "profile-value": {"numerator": 54659, "denominator": 400}
+    },
+    "E0020": {
+      "profile-pressure": {"numerator": 496187, "denominator": 16000},
+      "profile-sharp": {"numerator": 128247, "denominator": 1600},
+      "profile-tight": {"numerator": 6403, "denominator": 100},
+      "profile-value": {"numerator": 199061, "denominator": 3200}
+    },
+    "E0021": {
+      "profile-pressure": {"numerator": 5451263, "denominator": 8000},
+      "profile-sharp": {"numerator": 991657, "denominator": 1600},
+      "profile-tight": {"numerator": 3960229, "denominator": 8000},
+      "profile-value": {"numerator": 461453, "denominator": 640}
+    },
+    "E0022": {
+      "profile-pressure": {"numerator": 14857277, "denominator": 16000},
+      "profile-sharp": {"numerator": 2131097, "denominator": 4000},
+      "profile-tight": {"numerator": 6300893, "denominator": 16000},
+      "profile-value": {"numerator": 390347, "denominator": 320}
+    }
+  },
+  "development_descriptives": {
+    "E0019": {"canonical": -74.4823125, "incumbent": 70.8608125, "profile-pressure": 108.054875, "profile-sharp": 133.276125, "profile-tight": 111.2084375, "profile-value": 136.6475},
+    "E0020": {"canonical": -102.5879375, "incumbent": 45.40575, "profile-pressure": 31.0116875, "profile-sharp": 80.154375, "profile-tight": 64.03, "profile-value": 62.2065625},
+    "E0021": {"canonical": 595.659375, "incumbent": 383.7146875, "profile-pressure": 681.407875, "profile-sharp": 619.785625, "profile-tight": 495.028625, "profile-value": 721.0203125},
+    "E0022": {"canonical": 455.804875, "incumbent": 463.304375, "profile-pressure": 928.5798125, "profile-sharp": 532.77425, "profile-tight": 393.8058125, "profile-value": 1219.834375}
+  },
+  "selection_basis": "Rank independently reconstructed exact paired-match return means after matching raw round outcomes to normalized hands. Use the largest mean among the four declared candidates. Break exact ties lexicographically. Treat JSON means as approximations.",
+  "selected_arm_per_opponent": {
+    "wide_value_bettor": "profile-value",
+    "tag_simple": "profile-sharp",
+    "random_legal": "profile-value",
+    "calling_station": "profile-value"
+  },
+  "selected_development_spec_hashes": {
+    "wide_value_bettor": "2a700b0a60216d52e48c32b5d558227299d9859b7f2274cbd6f8a0a7edb19f68",
+    "tag_simple": "640bf088f7d913be8b6e2081fb964a6ac15b07dddd72b1b65f9a5cc36c8611c6",
+    "random_legal": "292d1b88fd8737ce71728593e802cdd13c53e15b7fbab5de148c7a2bebfe703b",
+    "calling_station": "fa2c3335e280d17412a1219b83cdbcda648aeefb835f19048416a6efc8c42e91"
+  },
+  "complete_selected_policy_configs": {
+    "wide_value_bettor": {
+      "adaptive_range_equity": false,
+      "historical_prior": null,
+      "opponent_memory": true,
+      "params": {"aggression": 1.0, "bluff_freq": 0.0, "call_threshold": 0.3333333333333333, "steepness": 16.0, "value_bet_threshold": 0.5},
+      "range_equity": true,
+      "safe_exploit": false,
+      "samples": 128,
+      "skip_first_bet_narrowing": false
+    },
+    "tag_simple": {
+      "adaptive_range_equity": false,
+      "historical_prior": null,
+      "opponent_memory": true,
+      "params": {"aggression": 0.8, "bluff_freq": 0.15, "call_threshold": 0.35, "steepness": 16.0, "value_bet_threshold": 0.55},
+      "range_equity": true,
+      "safe_exploit": false,
+      "samples": 128,
+      "skip_first_bet_narrowing": false
+    },
+    "random_legal": {
+      "adaptive_range_equity": false,
+      "historical_prior": null,
+      "opponent_memory": true,
+      "params": {"aggression": 1.0, "bluff_freq": 0.0, "call_threshold": 0.3333333333333333, "steepness": 16.0, "value_bet_threshold": 0.5},
+      "range_equity": false,
+      "safe_exploit": false,
+      "samples": 128,
+      "skip_first_bet_narrowing": false
+    },
+    "calling_station": {
+      "adaptive_range_equity": false,
+      "historical_prior": null,
+      "opponent_memory": true,
+      "params": {"aggression": 1.0, "bluff_freq": 0.0, "call_threshold": 0.3333333333333333, "steepness": 16.0, "value_bet_threshold": 0.5},
+      "range_equity": false,
+      "safe_exploit": false,
+      "samples": 128,
+      "skip_first_bet_narrowing": false
+    }
+  },
+  "selected_policy_config_hashes": {
+    "wide_value_bettor": "sha256:0566598667d55d6faa4c2c084c66686cd4f109176f1d1cc07f9c8019c2fa3f58",
+    "tag_simple": "sha256:530c94a052ee7697b87be138d590e14ad29432a93d50a06125c5714d0343319b",
+    "random_legal": "sha256:5cbbbee56be8296ffb9f65181b6d28827a9fe5bd386f1082b1899a47569e4c52",
+    "calling_station": "sha256:5cbbbee56be8296ffb9f65181b6d28827a9fe5bd386f1082b1899a47569e4c52"
+  },
+  "runtime_versions": {
+    "chipzen_sdk": "0.4.0",
+    "implementation": "cpython",
+    "os": "Linux-7.3.5-x86_64-with-glibc2.42",
+    "python": "3.13.15"
+  },
+  "recorded_git_heads": ["8cdd6d53decca79147b01db2bcc1f4c5469ccec4"],
+  "recorded_tracked_changes": [true],
+  "current_tracked_paths": ["flake.lock", "flake.nix"],
+  "source_provenance_note": "Distinguish recorded_git_heads from source_sha, the pinned evaluation-source commit. All relevant recorded committed and present-day evaluation bytes match the pin. Every run records tracked_changes=true. That flag does not identify historical dirty paths. The present-day tracked paths do not attest historical dirty contents. Do not claim per-run full-evaluation-source attestation.",
+  "raw_normalized_outcomes": {
+    "verified_hands": 384000,
+    "comparison": "Compare each raw delivered hero round_start/round_result against normalized match, hand, round_id, hero seat, big blind, start/end stacks, net chips, pot, showdown and winners. Require exact hand correspondence."
+  },
+  "totals": {"shards": 96, "matches": 960, "hands": 384000},
+  "preservation": "No development evidence inventory or non-access metadata changed during the audit. Index and sidecar bytes and metadata unchanged.",
+  "inference": "Lock all four candidate identities for held-out confirmation. Make no inferential improvement, safety, optimality or online-learning claim from development outcomes."
+}

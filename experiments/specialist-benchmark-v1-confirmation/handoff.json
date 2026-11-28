@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "study": "specialist-benchmark-v1-confirmation",
+  "created_at": "2026-11-28T12:27:32Z",
+  "development_study_hash": "sha256:affd14809b6a2b15480a074999752cc6ccf1db47efa3b15e4fa078ef7b75e63f",
+  "development_programme_digest": "sha256:260529f385a1cb0379c265b864f4a0ec2ea23e0f5f82ba7270782f7d37c87e45",
+  "catalogue_hash": "sha256:00a138d3b24a029398b968e52d113768157cea419cdf3b2504c9fe0840cddd10",
+  "winner_lock_hash": "sha256:5449af59d4aef3530e4852f0a06a382818414019b7e30f8f22424aa2006a125f",
+  "winner_lock_file_sha256": "3052a01de73c65a85c36171040061aded4c63b5585aebb77b974a31f9d3f3fa2",
+  "programme_digest": "sha256:491f9490032cb643744b3b353e012a839608800aa4b82869e1303927b8c88587",
+  "source_sha": "290b26e5ea01a6360dee7071f82fb30de6475e9c",
+  "evaluation_revision": "sha256:081f9d1976899da275c76f7b18ff349b3281b7bb039d91653aa6a42a615efb13",
+  "policy_revision": "sha256:4d7bddd1911a453e8db4ad2a3cf0acd6cbd89fe65587c16892f46fac49f54e4f",
+  "root": "runs-specialist-benchmark-v1-confirmation",
+  "assignment": {
+    "E0023": "wide_value_bettor",
+    "E0024": "tag_simple",
+    "E0025": "random_legal",
+    "E0026": "calling_station"
+  },
+  "development_experiments": {
+    "E0023": "E0019",
+    "E0024": "E0020",
+    "E0025": "E0021",
+    "E0026": "E0022"
+  },
+  "roles": {
+    "E0023": {"canonical": "canonical", "incumbent": "incumbent", "locked-candidate": "profile-value"},
+    "E0024": {"canonical": "canonical", "incumbent": "incumbent", "locked-candidate": "profile-sharp"},
+    "E0025": {"canonical": "canonical", "incumbent": "incumbent", "locked-candidate": "profile-value"},
+    "E0026": {"canonical": "canonical", "incumbent": "incumbent", "locked-candidate": "profile-value"}
+  },
+  "budget": {
+    "experiments": 4,
+    "arms": 12,
+    "matches_per_arm_per_opponent": 220,
+    "hands_per_match": 400,
+    "matches_per_shard": 10,
+    "matches": 2640,
+    "hands": 1056000,
+    "shards": 264
+  },
+  "resources": {"workers": 2, "min_free_mib": 1024},
+  "contrasts": [
+    {"experiment": "E0023", "arms": ["canonical", "profile-value"]},
+    {"experiment": "E0023", "arms": ["incumbent", "profile-value"]},
+    {"experiment": "E0024", "arms": ["canonical", "profile-sharp"]},
+    {"experiment": "E0024", "arms": ["incumbent", "profile-sharp"]},
+    {"experiment": "E0025", "arms": ["canonical", "profile-value"]},
+    {"experiment": "E0025", "arms": ["incumbent", "profile-value"]},
+    {"experiment": "E0026", "arms": ["canonical", "profile-value"]},
+    {"experiment": "E0026", "arms": ["incumbent", "profile-value"]}
+  ],
+  "contrast_direction": "second arm minus first arm",
+  "primary": {
+    "stage": "confirmation",
+    "endpoint": "mean paired per-match bb/100 difference",
+    "contrast": "locked candidate minus reference",
+    "family": [
+      ["E0023", "canonical"],
+      ["E0023", "incumbent"],
+      ["E0024", "canonical"],
+      ["E0024", "incumbent"],
+      ["E0025", "canonical"],
+      ["E0025", "incumbent"],
+      ["E0026", "canonical"],
+      ["E0026", "incumbent"]
+    ],
+    "family_size": 8,
+    "family_alpha": 0.05,
+    "correction": "Bonferroni",
+    "two_sided_interval_coverage": 0.99375,
+    "normal_critical_value": 2.734368786533176,
+    "unit": "One paired 400-hand match difference. Use 220 matched differences for each contrast.",
+    "standard_error": "sample_sd(paired_match_differences, ddof=1) / sqrt(220)",
+    "corrected_interval": "mean_bb_per_100 +/- normal_critical_value * se",
+    "classification": "With positive sample variance, classify a corrected interval entirely above zero as IMPROVEMENT_DETECTED and entirely below zero as REGRESSION_DETECTED. Otherwise report INCONCLUSIVE.",
+    "degenerate_variance": "With zero sample variance, report observed differences, action diagnostics and DEGENERATE_VARIANCE. Do not report a collapsed inferential interval or claim equivalence or safety.",
+    "validation_rule": "Claim improvement against both references for an opponent only if both corrected lower bounds exceed zero with positive sample variance. If only one comparison qualifies, report only that comparison.",
+    "statistical_authority": "Apply this frozen global eight-contrast calculation separately. Native uncorrected 95% intervals, per-experiment familywise intervals and native verdicts are diagnostic only. They do not govern confirmation claims.",
+    "coverage_note": "Treat the normal intervals as nominal approximations. Do not claim guaranteed coverage.",
+    "pooling": "Report opponents separately. Do not average away regressions or remove family members after seeing results."
+  },
+  "planning": "Retain the original study planning assumptions unchanged. Interpret the nominal power per contrast only. Do not treat the planning alternative as an acceptance or promotion threshold.",
+  "runtime_requirement": "Use the recorded winner-lock runtime versions. Recheck recorded confirmation runtime versions during the final audit. The native worker enforces the policy digest, not full evaluation-source or runtime-version equality.",
+  "configuration_requirement": "Carry canonical, incumbent and selected policy configurations byte-identically in canonical JSON from development specs. Do not retune, replace profiles, inspect held-out outcomes early or extend the fixed horizon.",
+  "analysis_gate": "Verify all raw and derived evidence, actual seeds, full horizons, source provenance and runtime versions before interpreting the eight contrasts. Apply the global correction separately. Do not use native analysis verdicts as confirmation authority.",
+  "authority_note": "Prepare static confirmation inputs only after locking all four candidates from verified development evidence. Let the user start the campaign. Do not launch automatically.",
+  "production": "Keep production defaults and runtime implementations unchanged. Do not promote or deploy."
+}
