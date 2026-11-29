@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "library": "specialist-selector-v1",
+  "policy_configs": {
+    "canonical": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": false,
+      "range_equity": false,
+      "params": {
+        "value_bet_threshold": 0.55,
+        "call_threshold": 0.35,
+        "bluff_freq": 0.15,
+        "aggression": 0.8,
+        "steepness": 8.0
+      }
+    },
+    "uniform-value": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": false,
+      "range_equity": false,
+      "params": {
+        "value_bet_threshold": 0.5,
+        "call_threshold": 0.3333333333333333,
+        "bluff_freq": 0.0,
+        "aggression": 1.0,
+        "steepness": 16.0
+      }
+    },
+    "range-value": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": false,
+      "range_equity": true,
+      "params": {
+        "value_bet_threshold": 0.5,
+        "call_threshold": 0.3333333333333333,
+        "bluff_freq": 0.0,
+        "aggression": 1.0,
+        "steepness": 16.0
+      }
+    },
+    "range-sharp": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": false,
+      "range_equity": true,
+      "params": {
+        "value_bet_threshold": 0.55,
+        "call_threshold": 0.35,
+        "bluff_freq": 0.15,
+        "aggression": 0.8,
+        "steepness": 16.0
+      }
+    },
+    "selector": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": true,
+      "range_equity": false,
+      "params": {
+        "value_bet_threshold": 0.55,
+        "call_threshold": 0.35,
+        "bluff_freq": 0.15,
+        "aggression": 0.8,
+        "steepness": 8.0
+      }
+    }
+  },
+  "origin": "Reuse the three effective configurations from the completed fixed-specialist study. Add canonical and the default-off public-count selector as controls.",
+  "interpretation": "Measure whole-policy effects, not card independence or isolated range-information effects. Treat the selector as a closed-catalogue heuristic. Retain both uniform and range Monte Carlo implementations as distinct controls.",
+  "construction": "Apply every fixed configuration against every script. Route the selector only through public completed-hand counts. Do not dispatch runtime profiles by script names.",
+  "preflop": "Retain the default preflop configuration and ShoveModel. Keep memory match-local. Do not load historical priors.",
+  "production": "Keep the uploaded main entry point unchanged. Do not enable the selector by default or promote a development result."
+}

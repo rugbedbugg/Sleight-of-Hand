@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "scope": "heuristic closed-catalogue policy routing",
+  "routing": {
+    "version": "public-counts/v1",
+    "minimum_completed_hands": 32,
+    "minimum_opportunities_per_family": 12,
+    "features": [
+      "btn_open",
+      "btn_limp",
+      "btn_fold",
+      "bb_3bet",
+      "bb_call_open",
+      "bb_fold_open"
+    ],
+    "bounds": "inclusive rational rates; routing heuristics, not confidence bounds",
+    "regions": [
+      {
+        "profile": "range-value",
+        "reason": "wide_open",
+        "predicates": [
+          {"feature": "btn_open", "minimum": [5, 8], "maximum": null},
+          {"feature": "bb_3bet", "minimum": null, "maximum": [1, 4]},
+          {"feature": "bb_fold_open", "minimum": null, "maximum": [1, 2]}
+        ]
+      },
+      {
+        "profile": "range-sharp",
+        "reason": "fold_heavy",
+        "predicates": [
+          {"feature": "btn_open", "minimum": null, "maximum": [1, 2]},
+          {"feature": "bb_fold_open", "minimum": [5, 8], "maximum": null},
+          {"feature": "bb_3bet", "minimum": null, "maximum": [1, 4]}
+        ]
+      },
+      {
+        "profile": "uniform-value",
+        "reason": "passive",
+        "predicates": [
+          {"feature": "btn_limp", "minimum": [7, 8], "maximum": null},
+          {"feature": "bb_call_open", "minimum": [7, 8], "maximum": null},
+          {"feature": "bb_3bet", "minimum": null, "maximum": [1, 8]},
+          {"feature": "bb_fold_open", "minimum": null, "maximum": [1, 8]}
+        ]
+      },
+      {
+        "profile": "uniform-value",
+        "reason": "mixed",
+        "predicates": [
+          {"feature": "btn_open", "minimum": [1, 8], "maximum": [1, 2]},
+          {"feature": "btn_limp", "minimum": [1, 8], "maximum": [1, 2]},
+          {"feature": "bb_3bet", "minimum": [1, 8], "maximum": [1, 2]},
+          {"feature": "bb_fold_open", "minimum": [1, 8], "maximum": [1, 2]}
+        ]
+      }
+    ]
+  },
+  "count_invariants": {
+    "same_denominator_within_each_family": true,
+    "family_successes_sum_to_denominator": true,
+    "total_opportunities_at_most_completed_hands": true,
+    "completed_hands": "validated match-local completed hands only"
+  },
+  "fallback": "canonical",
+  "qualifying_profile_count_required": 1,
+  "cumulative_counts": true,
+  "confidence_bounds": false,
+  "hysteresis": false,
+  "forgetting": false,
+  "change_detector": false,
+  "lifecycle": {
+    "initial_scope": "Require a valid heads-up match_start or a valid reconnect on a fresh controller.",
+    "boundary": "Require an accepted new sequential hand start after the preceding accepted result. Project counts only at an accepted new boundary. Ignore valid duplicates without rerouting.",
+    "result": "Close a hand only when its result newly enters memory.processed with the expected round key and hand number. Quarantine accepted unknown, future or mismatched results. Do not let an unaccepted result authorize a boundary.",
+    "decision": "Check live memory availability, scope, ended state, identity conflict, prior absence and expected seat at every decision. Match the frozen round key and hand number.",
+    "freeze": "Freeze ordinary routing within a hand. Preserve base parameters, range flags, RNG, memory, preflop configuration and ShoveModel objects.",
+    "emergency_fallback": "Apply one-way canonical quarantine for lifecycle or live-memory failure for the rest of the match. Do not clear quarantine on reconnect.",
+    "reset": "Reset only through a valid explicit different-scope match_start after the previous match ended. Reject a different-scope reconnect as reset authority.",
+    "strictness": "Include missing starts, overlaps, gaps, conflicting duplicates and strict reconnect costs in all outcomes. Do not weaken this contract after development."
+  },
+  "telemetry": {
+    "destination": "raw match summaries only",
+    "history_limit": 1024,
+    "aggregate_assignment_reasons": true,
+    "switch_counter": "boundary_assignment_switches",
+    "effective_profiles": "effective_decisions",
+    "equity_counter": "successful_equity_evaluations",
+    "emergency_counter": "emergency_fallbacks",
+    "privacy": "Record only whitelisted counts, completed-hand totals, hand numbers, profile labels and fixed reason labels. Exclude opaque IDs, names, cards, reveals, payoffs and raw messages.",
+    "interpretation": "Distinguish assignments, decision-time effective profiles and successful equity evaluations. Do not infer action changes from exposures."
+  },
+  "interpretation": "Use routing heuristics, not opponent classification or calibrated card-dependence estimates. Treat names and IDs only as lifecycle guards. Permit mimics to receive the same route. Do not claim reliable adaptation to an unannounced behavior switch.",
+  "version_rule": "Freeze v1 before development. Require a new reviewed version, new study and fresh seeds for a revised rule."
+}

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "workers": 2,
+    "min_free_mib": 1024
+  },
+  "experiments": [
+    {
+      "id": "E0027",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare frozen selector development only. Run only when the user starts it. Reserve confirmation authority. Do not retune v1, promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0027-canonical.json",
+          "spec_hash": "770733db3ce3abaf8a3b9330350e4f0f2f3ecf8a798b0f5e318af2c49e83472c"
+        },
+        {
+          "path": "specs/E0027-uniform-value.json",
+          "spec_hash": "1f51f0d83f98b4a351207be067f28ce1d613ed92deb6e412d0ebb7ed1c15f276"
+        },
+        {
+          "path": "specs/E0027-range-value.json",
+          "spec_hash": "1a6c693eafc8f8f32019b4771b0094851214e19a9f6b512dafbc9c4f5fab8343"
+        },
+        {
+          "path": "specs/E0027-range-sharp.json",
+          "spec_hash": "15d4fa0a538a72c36e36547f056fd11089647a3bfc5ea9200316f64dbdc16ccb"
+        },
+        {
+          "path": "specs/E0027-selector.json",
+          "spec_hash": "b9b0869bd1b5b626df86ab018eb372a6e1736816ef801979b6bbe4fb19bcecab"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0028",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare frozen selector development only. Run only when the user starts it. Reserve confirmation authority. Do not retune v1, promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0028-canonical.json",
+          "spec_hash": "2429f21a5d72839de7cedb867d9d569fb549f118c2052701dca1362cbcc6e6d3"
+        },
+        {
+          "path": "specs/E0028-uniform-value.json",
+          "spec_hash": "302ac812333f3e1aa44756bc485ae0a8b16e46a8752ba8e1379e87fd488b710e"
+        },
+        {
+          "path": "specs/E0028-range-value.json",
+          "spec_hash": "e8b82a19e205ca13828ab5746444b36a2e4592e6ddbaeb5ae96ff80576eacd78"
+        },
+        {
+          "path": "specs/E0028-range-sharp.json",
+          "spec_hash": "298e3f7d8f37179205d69661b8edd11b994e17d2e9953ee906cda972a6c182d1"
+        },
+        {
+          "path": "specs/E0028-selector.json",
+          "spec_hash": "496df91e85c96edfc4edfb9ac2581f60bac0fec75be4c03a2c442ceef9bb2180"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0029",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare frozen selector development only. Run only when the user starts it. Reserve confirmation authority. Do not retune v1, promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0029-canonical.json",
+          "spec_hash": "2083c4115a102591b09708cd73d4a8a7bebd978687fc53583e1b984df9902d67"
+        },
+        {
+          "path": "specs/E0029-uniform-value.json",
+          "spec_hash": "1b91c8b3a939e08b831715217695f8ede4c4ac4aeda955127bed6272e23e72ad"
+        },
+        {
+          "path": "specs/E0029-range-value.json",
+          "spec_hash": "20dcc62e1f9064cd680b6660d9e6bc081467f66c1415bbfe889a824f1535a647"
+        },
+        {
+          "path": "specs/E0029-range-sharp.json",
+          "spec_hash": "6d6e40dd91c0d873698af4e896c5f27c7d92dfad5099607c60869124ab5b9c39"
+        },
+        {
+          "path": "specs/E0029-selector.json",
+          "spec_hash": "e407d5dad804cc09eb5861ec1b80b6a28c5b35cc81fafd37768f18cb7ef21293"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0030",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Prepare frozen selector development only. Run only when the user starts it. Reserve confirmation authority. Do not retune v1, promote or deploy.",
+      "specs": [
+        {
+          "path": "specs/E0030-canonical.json",
+          "spec_hash": "6ba0064bf46f85b991d88170f8a57be8cf8e7dc3cdb5e0e2b6532a1d69aaf3e3"
+        },
+        {
+          "path": "specs/E0030-uniform-value.json",
+          "spec_hash": "e4f57b4d3cf070eeee6ba783ca61d082f0eb76107e82c0b757bc4e7bbe6c7a1a"
+        },
+        {
+          "path": "specs/E0030-range-value.json",
+          "spec_hash": "01edc5eabb9bdd3ddb7dd1f2c4d9b81edd1668478390f8755e494d659ea19220"
+        },
+        {
+          "path": "specs/E0030-range-sharp.json",
+          "spec_hash": "0f63e717f1c6bb6919d600bfe22a536f286cd2f447c155c5b68b8a6916c0b59a"
+        },
+        {
+          "path": "specs/E0030-selector.json",
+          "spec_hash": "c2845c08f7ce5d40592ceabe2e9dd744d2b42ac9eae344ca1999a32962cc7160"
+        }
+      ],
+      "depends_on": []
+    }
+  ]
+}

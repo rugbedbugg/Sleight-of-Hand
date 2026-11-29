@@ -1,0 +1,67 @@
+{
+  "spec": {
+    "arm": "range-value",
+    "created_at": "2026-11-29T03:14:26Z",
+    "description": "Test frozen public-count routing against random_legal. Compare canonical and all three fixed configurations. Use development diagnostics only. Keep production unchanged.",
+    "experiment_id": "E0029",
+    "game_variant": "nlhe_hu",
+    "metrics": [
+      "behavior",
+      "outcome"
+    ],
+    "opponent_cohort": [
+      {
+        "key": "random_legal",
+        "kind": "script",
+        "platform": "local"
+      }
+    ],
+    "platform": "local",
+    "platform_config": {
+      "accounting_observer": false,
+      "big_blind": 100,
+      "cap_bets_to_effective": false,
+      "pot_convention": "committed",
+      "small_blind": 50,
+      "stack_mode": "reset",
+      "starting_stack": 10000,
+      "to_call_convention": "owed"
+    },
+    "policy_config": {
+      "adaptive_range_equity": false,
+      "historical_prior": null,
+      "opponent_memory": true,
+      "params": {
+        "aggression": 1.0,
+        "bluff_freq": 0.0,
+        "call_threshold": 0.3333333333333333,
+        "steepness": 16.0,
+        "value_bet_threshold": 0.5
+      },
+      "range_equity": true,
+      "safe_exploit": false,
+      "samples": 128,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": false
+    },
+    "policy_revision": "sha256:f8cf7ebf0d97de663ab51c1890b6ad73d982d05b7b845c3ba9ab37540f333c1f",
+    "provenance": "LOCAL_SELFPLAY",
+    "schema_version": 1,
+    "seed_policy": {
+      "base_seed": 2026112903,
+      "common_random_numbers": true
+    },
+    "source_sha": "c5a94b2ce29b8a2d21e1b256dc73cecef808d5d9",
+    "stopping": {
+      "early_stopping": "none",
+      "evaluation_interval_matches": 40,
+      "hands_per_match": 400,
+      "matches_per_shard": 10,
+      "max_hands": 16000,
+      "max_matches": 40,
+      "min_hands": 16000,
+      "min_matches": 40
+    }
+  },
+  "spec_hash": "20dcc62e1f9064cd680b6660d9e6bc081467f66c1415bbfe889a824f1535a647"
+}

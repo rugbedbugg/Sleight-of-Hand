@@ -1,0 +1,190 @@
+{
+  "study": "specialist-selector-v1",
+  "created_at": "2026-11-29T03:14:26Z",
+  "source_sha": "c5a94b2ce29b8a2d21e1b256dc73cecef808d5d9",
+  "policy_revision": "sha256:f8cf7ebf0d97de663ab51c1890b6ad73d982d05b7b845c3ba9ab37540f333c1f",
+  "rule_hash": "sha256:8a5fb29472809925b51908970e82226052f188595b4c5c2da128eb3d172383e1",
+  "library_hash": "sha256:1a3b556e8d7c6acc2e850f7c331f9e5272bf027ea8de765caaf2761ace1f8596",
+  "purpose": "Test whether frozen public-count routing adds value beyond canonical or any single fixed library configuration on the equal-weight four-script mixture. Prepare development authority only.",
+  "comparison_scope": "Measure whole-policy effects across all 400 hands per match. Include cold-start, abstention, quarantine and switching costs. Do not interpret effects as isolated range-information effects.",
+  "evaluation_integrity": {
+    "source_patterns": [
+      "bots/chipzen/*.py",
+      "bots/chipzen/requirements.txt",
+      "sleight_of_hand/**/*.py",
+      "sleight_of_hand/*.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "file_count": 80,
+    "evaluation_revision": "sha256:eb5dea750de97a53912fb332f1eaa2e30b56ec8d8eac660a127dbb169d2189f4",
+    "digest_algorithm": "Sort matching repository-relative paths lexicographically. Concatenate UTF-8 path, NUL, file bytes with CRLF replaced by LF, NUL for each file. Apply SHA-256.",
+    "requirement": "Verify the immutable committed source pin and matching live evaluation bytes before launch and confirmation preparation. Include runtime policy, dealer, scripted opponents, measurement code and locked dependencies. Permit only unrelated metadata or test commits between stages. Compare recorded runtime versions across stages.",
+    "enforcement": "Use static integrity tests before launch. The native worker enforces only policy_revision. Treat the full evaluation fingerprint as a separate audit requirement, not worker enforcement.",
+    "attestation": "Treat the committed fingerprint and present-tree checks as source commitments, not per-run full-evaluation-source attestation. Inspect recorded git heads, dirty-tree flags and runtime versions. Account for unrelated Nix work without inferring the contents of historical dirty evaluation files."
+  },
+  "resources": {
+    "workers": 2,
+    "min_free_mib": 1024
+  },
+  "development": {
+    "authority": "DEVELOPMENT_ONLY",
+    "programme_digest": "sha256:b69c129fc0b603ce50cbc35cebc624139aded56e6fdec4400a250ac405889caf",
+    "root": "runs-specialist-selector-v1-development",
+    "assignment": {
+      "E0027": "wide_value_bettor",
+      "E0028": "tag_simple",
+      "E0029": "random_legal",
+      "E0030": "calling_station"
+    },
+    "base_seeds": {
+      "E0027": 2026112901,
+      "E0028": 2026112902,
+      "E0029": 2026112903,
+      "E0030": 2026112904
+    },
+    "arms": [
+      "canonical",
+      "uniform-value",
+      "range-value",
+      "range-sharp",
+      "selector"
+    ],
+    "budget": {
+      "experiments": 4,
+      "arms": 20,
+      "matches_per_arm_per_opponent": 40,
+      "hands_per_match": 400,
+      "matches_per_shard": 10,
+      "matches": 800,
+      "hands": 320000,
+      "shards": 80
+    },
+    "objective": "Audit implementation, routing and whole-policy outcomes descriptively over the complete fixed horizon. Do not select a best arm or make confirmatory claims from development or native significance verdicts.",
+    "revision_rule": "Do not retune v1 after inspecting development. Keep all predicates, minima, lifecycle rules, fallback behavior and library configurations unchanged. Treat a proposed revision as a separately reviewed version with a new study and fresh seeds.",
+    "audit": [
+      "Require all five arms against all four scripts with 40 complete 400-hand matches per arm. Retain all cold-start and quarantine hands.",
+      "Verify raw and derived checksums, complete shard inventory, source provenance, runtime versions, exact configurations, actual role seeds, match indices, hand counts and analysis receipts.",
+      "Recompute outcomes from verified raw and normalized records. Reject duplicate, missing, corrupt or configuration-mismatched evidence.",
+      "Stream selector summaries from raw evidence. Check the frozen rule, public-count invariants, accepted boundaries, assignment reasons, effective profiles, successful equity evaluations and emergency fallbacks.",
+      "Report per-opponent outcomes against every baseline plus the equal-weight macro differences. Treat all development statistics as descriptive.",
+      "Report routing latency, canonical abstention, boundary-assignment switches, quarantines and dropped diagnostics descriptively. Do not treat assignment exposures as proof of action changes.",
+      "Stop at the user decision gate. Do not launch confirmation, revise the rule, extend a horizon, promote or deploy."
+    ]
+  },
+  "confirmation": {
+    "authority": "RESERVED_ONLY",
+    "root": "runs-specialist-selector-v1-confirmation",
+    "assignment": {
+      "E0031": "wide_value_bettor",
+      "E0032": "tag_simple",
+      "E0033": "random_legal",
+      "E0034": "calling_station"
+    },
+    "development_experiments": {
+      "E0031": "E0027",
+      "E0032": "E0028",
+      "E0033": "E0029",
+      "E0034": "E0030"
+    },
+    "base_seeds": {
+      "E0031": 2026112911,
+      "E0032": 2026112912,
+      "E0033": 2026112913,
+      "E0034": 2026112914
+    },
+    "arms": [
+      "canonical",
+      "uniform-value",
+      "range-value",
+      "range-sharp",
+      "selector"
+    ],
+    "budget": {
+      "experiments": 4,
+      "arms": 20,
+      "matches_per_arm_per_opponent": 220,
+      "hands_per_match": 400,
+      "matches_per_shard": 10,
+      "matches": 4400,
+      "hands": 1760000,
+      "shards": 440
+    },
+    "decision_gate": "After verified development, ask the user to choose unchanged-v1 confirmation or a separately reviewed version with a new study and fresh seeds. Do not carry a revised router into v1 confirmation.",
+    "preparation": "Prepare separate static confirmation inputs only after the complete development audit and explicit user decision. Bind development evidence identities, the unchanged rule, library, source pin, runtime versions, exact configurations and fresh seeds. Do not create confirmation execution authority during development."
+  },
+  "total_budget": {
+    "arms": 40,
+    "matches": 5200,
+    "hands": 2080000,
+    "shards": 520
+  },
+  "seeds": {
+    "namespace": "specialist-selector-v1/20261129",
+    "pairing": "Use common role seeds and match indices across all five arms within each stage and opponent. Use independent streams across opponents and stages. Reset memory per match and stacks per hand.",
+    "freshness": "Verify all actual soh, opponent and deck streams against committed specs, all optimizer reservations and available historical registries with guarded immutable reads. Exempt only exact approved spec identities from a study's own evidence.",
+    "limitation": "Do not assume identical seeds keep equity or action draws aligned after trajectories diverge. Do not infer unseen-behavior generalization from fresh seeds."
+  },
+  "primary": {
+    "stage": "confirmation",
+    "endpoint": "equal-weight four-script macro paired per-match bb/100 difference",
+    "contrast": "selector minus each baseline",
+    "family": [
+      "canonical",
+      "uniform-value",
+      "range-value",
+      "range-sharp"
+    ],
+    "family_size": 4,
+    "family_alpha": 0.05,
+    "correction": "Bonferroni",
+    "two_sided_interval_coverage": 0.9875,
+    "normal_critical_value": 2.4977054744123737,
+    "opponent_weights": {
+      "wide_value_bettor": 0.25,
+      "tag_simple": 0.25,
+      "random_legal": 0.25,
+      "calling_station": 0.25
+    },
+    "block_index": "match_index",
+    "required_complete_blocks": 220,
+    "block_difference": "D[b,j] = 0.25 * sum_o(Y[selector,o,b] - Y[j,o,b])",
+    "outcome_definition": "Let Y[arm,o,b] be bb/100 over the complete declared 400-hand match at index b against opponent o. Require all five arms and four opponents in every block.",
+    "estimate": "mean(D[:,j]) over the 220 predeclared complete blocks",
+    "standard_error": "sample_sd(D[:,j], ddof=1) / sqrt(n)",
+    "corrected_interval": "mean(D[:,j]) +/- normal_critical_value * se",
+    "include_cold_start_and_quarantine_hands": true,
+    "missing_blocks": "Stop without an inferential verdict.",
+    "success": "Claim useful routing on this equal-weight mixture only if all four corrected lower bounds exceed zero with positive sample variance in every contrast. Beating canonical alone is insufficient.",
+    "classification": "With positive sample variance, report an interval entirely above zero as IMPROVEMENT_DETECTED and entirely below zero as REGRESSION_DETECTED. Otherwise report INCONCLUSIVE. Require all four improvements for the overall success claim.",
+    "degenerate_variance": "Report zero sample variance as DEGENERATE_VARIANCE with observed differences and diagnostics. Do not report a collapsed inferential interval or claim equivalence or safety.",
+    "statistical_authority": "Compute this frozen four-contrast macro family separately. Treat native per-experiment intervals, pairwise tests and verdicts as diagnostic only.",
+    "per_opponent_results": "descriptive",
+    "reporting": "Report every per-opponent selector-minus-baseline effect, including losses. Report routing diagnostics descriptively. Do not infer per-opponent safety, noninferiority or an oracle-policy claim from macro improvement.",
+    "coverage_note": "Treat normal intervals as nominal approximations. Do not claim guaranteed coverage. Do not pool hands as independent observations or substitute per-opponent standard errors for macro-block variation."
+  },
+  "planning": {
+    "alternative_bb_per_100": 50.0,
+    "macro_block_sd_assumption_bb_per_100": 200.0,
+    "target_power_per_contrast": 0.8,
+    "normal_power_z": 0.8416212335729144,
+    "required_blocks_approx": 179,
+    "rounded_fixed_blocks": 220,
+    "nominal_half_width_if_assumption_holds": 33.67905374645019,
+    "nominal_power_per_contrast_if_assumption_holds": 0.8869360844382987,
+    "assumption_note": "Use SD 200 only as an unvalidated planning assumption for macro-block differences. Do not derive it from earlier fixed-specialist interventions.",
+    "power_note": "Interpret power per contrast, not joint success against all four baselines.",
+    "threshold_note": "Use 50 bb/100 only as the planning alternative, not an economic acceptance threshold, safety margin or promotion criterion."
+  },
+  "stopping": "Use fixed horizons. Do not retune, extend stages, add arms, drop contrasts, exclude cold-start or quarantine hands, or automatically prepare confirmation after development.",
+  "limitations": [
+    "Restrict conclusions to the frozen library, four scripted opponents, equal weights and local dealer.",
+    "Do not claim an optimal formula, trained classifier, calibrated opponent model or new poker learner.",
+    "Do not infer card independence from public action rates. Permit behaviorally mimicking opponents to receive the same route.",
+    "Do not claim reliable adaptation to nonstationary behavior from cumulative counts.",
+    "Do not infer safety from nonsignificant differences. Declare no noninferiority margins.",
+    "Treat strict lifecycle quarantine and reconnect costs as part of v1."
+  ],
+  "authority_note": "Prepare static development inputs for the user to launch. Treat this sidecar as a prospective protocol, not an automatic macro-analysis, confirmation-preparation or promotion implementation.",
+  "production": "Keep the selector disabled by default. Leave the uploaded main entry point unchanged. Do not promote, deploy or launch either stage."
+}
