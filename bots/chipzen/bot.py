@@ -22,6 +22,7 @@ from sleight_of_hand.holdem.decision import Decision
 from sleight_of_hand.holdem.equity import estimate_equity
 from sleight_of_hand.holdem.memory import OpponentMemory
 from sleight_of_hand.holdem.opponent import _round_key
+from sleight_of_hand.holdem.specialist import PublicEvidence
 from sleight_of_hand.policy.heuristic import DEFAULT_PARAMS, PolicyParams
 
 
@@ -59,7 +60,9 @@ class SleightOfHandBot(HoldemAgent, Bot):
     preflop range widths only with an explicit ``safe_exploit=True``, and
     postflop strength uses the villain's action range only with an explicit
     ``range_equity=True``. ``adaptive_range_equity`` tempers first-bet
-    narrowing with match-local revealed evidence. The uploaded runtime's
+    narrowing with match-local revealed evidence. ``specialist_selector``
+    routes fixed configurations from completed public action counts.
+    The uploaded runtime's
     ``main()`` enables none of these research flags.
     """
 
@@ -75,9 +78,14 @@ class SleightOfHandBot(HoldemAgent, Bot):
         range_equity: bool = False,
         adaptive_range_equity: bool = False,
         skip_first_bet_narrowing: bool = False,
+        specialist_selector: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
+        if specialist_selector is True and params != DEFAULT_PARAMS:
+            raise ValueError(
+                "specialist_selector requires default parameters before clipping"
+            )
         # The SDK owns one bot per match and invokes hooks serially.
         # Construct the RNG here and inject that same object into the policy.
         super().__init__(
@@ -91,6 +99,7 @@ class SleightOfHandBot(HoldemAgent, Bot):
             range_equity=range_equity,
             adaptive_range_equity=adaptive_range_equity,
             skip_first_bet_narrowing=skip_first_bet_narrowing,
+            specialist_selector=specialist_selector,
         )
         self._seat: int | None = None
         self._accounting_observer = accounting_observer.from_environment()
@@ -151,11 +160,100 @@ class SleightOfHandBot(HoldemAgent, Bot):
     def _memory_event(self, event: str, message: dict) -> None:
         # Always after existing ShoveModel, SDK and accounting operations.
         # Optional research state must never change canonical hook behavior.
+        key, processed = None, False
+        if (
+            self.specialist_selector is not None
+            and event == "round_result"
+            and isinstance(message, dict)
+        ):
+            key = _round_key(message)
+            processed = (
+                self.opponent_memory is not None
+                and key in self.opponent_memory.processed
+            )
         if self.opponent_memory is not None:
             try:
                 self.opponent_memory.notify(event, message, self._seat)
             except Exception:  # noqa: BLE001 - fail-open optional memory
                 self.opponent_memory = None
+        if self.specialist_selector is not None:
+            self._specialist_event(event, message, key, processed)
+
+    def _specialist_event(self, event, message, result_key, processed_before):
+        selector = self.specialist_selector
+        memory = self.opponent_memory
+        if not isinstance(message, dict):
+            selector.invalidate("invalid_message")
+            return
+        if event == "match_end":
+            selector.finish(message.get("match_id"))
+            return
+        scope = memory.match_key if memory is not None else None
+        eligible = (
+            memory is not None
+            and memory.ended is False
+            and memory.identity_conflict is False
+            and memory.prior is None
+        )
+        if event in {"match_start", "reconnected"}:
+            seats = message.get("seats")
+            valid_hu = (
+                type(seats) is list
+                and len(seats) == 2
+                and all(type(s) is dict and type(s.get("seat")) is int for s in seats)
+                and {s["seat"] for s in seats} == {0, 1}
+                and sum(s.get("is_self") is True for s in seats) == 1
+                and any(
+                    s["seat"] == self._seat and s.get("is_self") is True for s in seats
+                )
+                and message.get("match_id") == scope
+            )
+            fresh = eligible and not any(
+                (memory.current, memory.processed, memory.rejected, memory.starts)
+            )
+            selector.enter(
+                event,
+                scope,
+                self._seat,
+                eligible=eligible,
+                fresh=fresh,
+                valid_hu=valid_hu,
+            )
+            return
+        selector.check_context(scope, self._seat, eligible)
+        if not eligible or message.get("match_id", scope) != scope:
+            return
+        if event == "round_start":
+            key = _round_key(message)
+            state = message.get("state")
+            hand = state.get("hand_number") if type(state) is dict else None
+            accepted = (
+                key in memory.starts
+                and key not in memory.processed
+                and key not in memory.rejected
+            )
+            processed = key in memory.processed
+            evidence = PublicEvidence()
+            if selector.needs_evidence(
+                key, hand, accepted=accepted, processed=processed
+            ):
+                evidence = PublicEvidence.from_counts(
+                    memory.current, len(memory.processed), eligible
+                )
+            selector.start(
+                key,
+                hand,
+                evidence,
+                accepted=accepted,
+                processed=processed,
+            )
+        elif event == "round_result":
+            result = message.get("result")
+            selector.result(
+                result_key,
+                result.get("hand_number") if type(result) is dict else None,
+                accepted_new=not processed_before and result_key in memory.processed,
+            )
 
     def on_match_end(self, message: dict) -> None:
         super().on_match_end(message)

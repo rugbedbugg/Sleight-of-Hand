@@ -88,8 +88,8 @@ jobs:
 
       - name: Lint range ablations and specialist contracts
         run: |
-          ruff check --isolated tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py tests/test_specialist_benchmark.py tests/test_specialist_confirmation.py
-          ruff format --isolated --check tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py tests/test_specialist_benchmark.py tests/test_specialist_confirmation.py
+          ruff check --isolated tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py tests/test_specialist_benchmark.py tests/test_specialist_confirmation.py tests/test_specialist_selector.py
+          ruff format --isolated --check tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py tests/test_specialist_benchmark.py tests/test_specialist_confirmation.py tests/test_specialist_selector.py
 
       - name: Fetch the pinned research teacher
         run: |

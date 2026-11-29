@@ -379,6 +379,9 @@ def test_retained_development_metadata_reconstructs_the_exact_evidence_lock():
 def test_confirmation_planning_is_read_only_and_never_executes(tmp_path, monkeypatch):
     approved = programme.load(CONFIRMATION / "programme.json")
     root = tmp_path / "not-created"
+    source = supervisor.source_state()
+    source["policy_revision"] = metadata()["policy_revision"]
+    monkeypatch.setattr(supervisor, "source_state", lambda: source)
     monkeypatch.setattr(supervisor.scheduler, "available_mib", lambda: 4096)
     with (
         patch.object(supervisor.scheduler, "run", side_effect=AssertionError("run")),

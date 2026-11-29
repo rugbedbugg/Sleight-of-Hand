@@ -36,6 +36,7 @@ POLICY_KEYS = frozenset(
         "range_equity",
         "adaptive_range_equity",
         "skip_first_bet_narrowing",
+        "specialist_selector",
     }
 )
 PARAM_NAMES = frozenset(
@@ -128,6 +129,8 @@ def _policy(config: dict) -> dict:
         raise ValueError("invalid adaptive_range_equity")
     if type(config.get("skip_first_bet_narrowing", False)) is not bool:
         raise ValueError("invalid skip_first_bet_narrowing")
+    if type(config.get("specialist_selector", False)) is not bool:
+        raise ValueError("invalid specialist_selector")
     if config.get("adaptive_range_equity", False) and (
         not config.get("range_equity", False) or not config.get("opponent_memory", True)
     ):
@@ -147,6 +150,31 @@ def _policy(config: dict) -> dict:
     prior = config.get("historical_prior")
     if prior is not None and type(prior) is not dict:
         raise ValueError("invalid historical_prior")
+    if config.get("specialist_selector", False):
+        defaults = {
+            "value_bet_threshold": 0.55,
+            "call_threshold": 0.35,
+            "bluff_freq": 0.15,
+            "aggression": 0.8,
+            "steepness": 8.0,
+        }
+        if (
+            not config.get("opponent_memory", True)
+            or prior is not None
+            or any(
+                config.get(key, False)
+                for key in (
+                    "safe_exploit",
+                    "range_equity",
+                    "adaptive_range_equity",
+                    "skip_first_bet_narrowing",
+                )
+            )
+            or any(value != defaults[key] for key, value in params.items())
+        ):
+            raise ValueError(
+                "specialist_selector requires fresh memory and canonical base policy"
+            )
     return config
 
 

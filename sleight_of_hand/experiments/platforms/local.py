@@ -620,6 +620,11 @@ def build_soh(policy_config: dict, seed: int, observer: bool = False):
         "opponent_memory", True
     ):
         raise ValueError("adaptive_range_equity requires memory")
+    if policy_config.get("specialist_selector", False) and (
+        not policy_config.get("opponent_memory", True)
+        or policy_config.get("historical_prior") is not None
+    ):
+        raise ValueError("specialist_selector requires fresh opponent memory")
     with _observer_env(observer):
         bot = SleightOfHandBot(
             params=PolicyParams(**policy_config.get("params", {})),
@@ -632,6 +637,7 @@ def build_soh(policy_config: dict, seed: int, observer: bool = False):
             skip_first_bet_narrowing=policy_config.get(
                 "skip_first_bet_narrowing", False
             ),
+            specialist_selector=policy_config.get("specialist_selector", False),
         )
     if not policy_config.get("opponent_memory", True):
         bot.opponent_memory = None  # the adapter's supported "no memory" state
@@ -851,6 +857,15 @@ class LocalPlatform(Platform):
                         "evidence": evidence.snapshot()
                         if evidence is not None
                         else None,
+                    }
+                )
+            selector = getattr(bot, "specialist_selector", None)
+            if selector is not None:
+                emit(
+                    {
+                        "kind": "specialist_selector_summary",
+                        "seat": seat,
+                        "selector": selector.snapshot(),
                     }
                 )
         return MatchSummary(

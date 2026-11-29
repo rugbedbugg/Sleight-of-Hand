@@ -6,6 +6,7 @@ import math
 import sqlite3
 import subprocess
 import sys
+import tarfile
 from contextlib import closing
 from dataclasses import asdict
 from pathlib import Path
@@ -25,6 +26,7 @@ STUDY = ROOT / "experiments/specialist-benchmark-v1"
 CONFIRMATION = ROOT / "experiments/specialist-benchmark-v1-confirmation"
 SOURCE = "290b26e5ea01a6360dee7071f82fb30de6475e9c"
 FROZEN = "8cdd6d53decca79147b01db2bcc1f4c5469ccec4"
+CONFIRMATION_FROZEN = "754444d3f3af80d94215cfd896f5b6342a352af1"
 OPPONENTS = ("wide_value_bettor", "tag_simple", "random_legal", "calling_station")
 PROFILES = {
     "profile-value": (0.5, 1 / 3, 0.0, 1.0, 16.0),
@@ -567,11 +569,41 @@ def test_registry_reader_rejects_concurrent_changes_before_yielding_specs(
         next(registered_specs(tmp_path))
 
 
-def test_full_evaluation_source_pin_includes_dealer_opponents_and_measurement():
-    study = metadata()
+def assert_evaluation_pin(directory, study):
     integrity = study["evaluation_integrity"]
     patterns = integrity["source_patterns"]
-    assert patterns == [
+    pinned = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", SOURCE], cwd=ROOT, text=True
+    ).splitlines()
+    expected = {
+        path for path in pinned if any(fnmatch.fnmatchcase(path, g) for g in patterns)
+    }
+    assert len(expected) == integrity["file_count"] == 79
+    contents = {
+        path: subprocess.check_output(["git", "show", f"{SOURCE}:{path}"], cwd=ROOT)
+        for path in expected
+    }
+    material = b"".join(
+        path.encode() + b"\0" + contents[path].replace(b"\r\n", b"\n") + b"\0"
+        for path in sorted(expected)
+    )
+    assert integrity["evaluation_revision"] == "sha256:" + sha256(material)
+    if runner.policy_revision(directory) == study["policy_revision"]:
+        actual = {
+            p.relative_to(directory).as_posix()
+            for pattern in patterns
+            for p in directory.glob(pattern)
+            if p.is_file()
+        }
+        assert actual == expected
+        for path in expected:
+            assert (directory / path).read_bytes() == contents[path], path
+    return expected
+
+
+def test_full_evaluation_source_pin_includes_dealer_opponents_and_measurement():
+    study = metadata()
+    assert study["evaluation_integrity"]["source_patterns"] == [
         "bots/chipzen/*.py",
         "bots/chipzen/requirements.txt",
         "sleight_of_hand/**/*.py",
@@ -579,20 +611,7 @@ def test_full_evaluation_source_pin_includes_dealer_opponents_and_measurement():
         "pyproject.toml",
         "uv.lock",
     ]
-    pinned = subprocess.check_output(
-        ["git", "ls-tree", "-r", "--name-only", SOURCE], cwd=ROOT, text=True
-    ).splitlines()
-    expected = {
-        path for path in pinned if any(fnmatch.fnmatchcase(path, g) for g in patterns)
-    }
-    actual = {
-        p.relative_to(ROOT).as_posix()
-        for pattern in patterns
-        for p in ROOT.glob(pattern)
-        if p.is_file()
-    }
-    assert expected == actual
-    assert len(actual) == integrity["file_count"] == 79
+    pinned = assert_evaluation_pin(ROOT, study)
     assert {
         "sleight_of_hand/experiments/platforms/local.py",
         "sleight_of_hand/experiments/normalization.py",
@@ -601,17 +620,26 @@ def test_full_evaluation_source_pin_includes_dealer_opponents_and_measurement():
         "sleight_of_hand/experiments/runner.py",
         "bots/chipzen/bot.py",
         "uv.lock",
-    } <= actual
-    material = b""
-    for path in sorted(actual):
-        content = (ROOT / path).read_bytes()
-        assert content == subprocess.check_output(
-            ["git", "show", f"{SOURCE}:{path}"], cwd=ROOT
-        ), path
-        material += path.encode() + b"\0" + content.replace(b"\r\n", b"\n") + b"\0"
-    assert integrity["evaluation_revision"] == "sha256:" + sha256(material)
-    assert runner.policy_revision() == study["policy_revision"]
-    assert "only policy_revision" in integrity["enforcement"]
+    } <= pinned
+    assert "only policy_revision" in study["evaluation_integrity"]["enforcement"]
+
+
+def test_same_policy_epoch_still_rejects_measurement_only_source_drift(tmp_path):
+    archive = tmp_path / "source.tar"
+    directory = tmp_path / "source"
+    directory.mkdir()
+    with archive.open("wb") as stream:
+        subprocess.run(["git", "archive", SOURCE], cwd=ROOT, stdout=stream, check=True)
+    with tarfile.open(archive) as stream:
+        stream.extractall(directory, filter="data")
+    study = metadata()
+    assert runner.policy_revision(directory) == study["policy_revision"]
+    assert_evaluation_pin(directory, study)
+    path = directory / "sleight_of_hand/experiments/normalization.py"
+    path.write_bytes(path.read_bytes() + b"\n")
+    assert runner.policy_revision(directory) == study["policy_revision"]
+    with pytest.raises(AssertionError):
+        assert_evaluation_pin(directory, study)
 
 
 def test_historical_study_inputs_remain_unchanged():
@@ -625,17 +653,22 @@ def test_historical_study_inputs_remain_unchanged():
             "experiments",
             ":(exclude)experiments/specialist-benchmark-v1",
             ":(exclude)experiments/specialist-benchmark-v1-confirmation",
+            ":(exclude)experiments/specialist-selector-v1",
         ],
         cwd=ROOT,
         check=True,
     )
-    paths = sorted(STUDY.rglob("*.json"))
-    assert len(paths) == 27
-    for path in paths:
-        relative = path.relative_to(ROOT).as_posix()
-        assert path.read_bytes() == subprocess.check_output(
-            ["git", "show", f"{FROZEN}:{relative}"], cwd=ROOT
-        )
+    for directory, commit, count in (
+        (STUDY, FROZEN, 27),
+        (CONFIRMATION, CONFIRMATION_FROZEN, 15),
+    ):
+        paths = sorted(directory.rglob("*.json"))
+        assert len(paths) == count
+        for path in paths:
+            relative = path.relative_to(ROOT).as_posix()
+            assert path.read_bytes() == subprocess.check_output(
+                ["git", "show", f"{commit}:{relative}"], cwd=ROOT
+            )
 
 
 def test_development_plan_and_absolute_path_status_do_not_create_or_run_evidence(
@@ -643,6 +676,9 @@ def test_development_plan_and_absolute_path_status_do_not_create_or_run_evidence
 ):
     approved = programme.load(STUDY / "programme.json")
     root = tmp_path / "untouched"
+    source = supervisor.source_state()
+    source["policy_revision"] = metadata()["policy_revision"]
+    monkeypatch.setattr(supervisor, "source_state", lambda: source)
     monkeypatch.setattr(supervisor.scheduler, "available_mib", lambda: 4096)
     with (
         patch.object(supervisor.scheduler, "run", side_effect=AssertionError("run")),
@@ -678,3 +714,21 @@ def test_development_plan_and_absolute_path_status_do_not_create_or_run_evidence
         i.experiment_id for i in approved.items
     ]
     assert not root.exists()
+
+
+@pytest.mark.parametrize("directory", [STUDY, CONFIRMATION])
+def test_historical_programmes_refuse_execution_under_a_new_policy_epoch(
+    tmp_path, monkeypatch, directory
+):
+    source = supervisor.source_state()
+    source["policy_revision"] = "sha256:" + "f" * 64
+    monkeypatch.setattr(supervisor, "source_state", lambda: source)
+    monkeypatch.setattr(supervisor.scheduler, "available_mib", lambda: 4096)
+    root = tmp_path / "not-created"
+    with patch.object(supervisor.scheduler, "run", side_effect=AssertionError("run")):
+        planned = supervisor.plan(programme.load(directory / "programme.json"), root)
+    assert not root.exists()
+    for item in planned["items"]:
+        assert item["status"] == "REQUIRES_REVIEW"
+        assert item["intended_action"] == "REVIEW"
+        assert item["policy_state"] == "STALE_REQUIRES_REVIEW"

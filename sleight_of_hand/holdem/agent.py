@@ -22,6 +22,7 @@ from sleight_of_hand.holdem.ranges import (
     checked_overrides,
     equity_vs_range,
 )
+from sleight_of_hand.holdem.specialist import SpecialistSelector
 from sleight_of_hand.policy.heuristic import (
     DEFAULT_PARAMS,
     PolicyParams,
@@ -91,12 +92,14 @@ class HoldemAgent:
     seats. Lifecycle callers use ``shove_model.record_start`` and
     ``shove_model.observe_result`` with an explicit round key and hero seat.
     ``safe_exploit`` (default off) lets :mod:`.exploit` reinterpret three
-    preflop raise widths from opponent memory; off, memory is never read.
+    preflop raise widths from opponent memory.
     ``range_equity`` (default off) measures heads-up postflop strength
-    against the villain's public-action range from :mod:`.ranges`; off, that
-    module is never called. ``adaptive_range_equity`` additionally tempers
+    against the villain's public-action range from :mod:`.ranges`.
+    ``adaptive_range_equity`` additionally tempers
     first-bet narrowing with match-local reveal-conditioned evidence.
     ``skip_first_bet_narrowing`` omits BET-class street updates for an ablation.
+    ``specialist_selector`` selects a fixed postflop configuration from
+    completed match-local public counts. All consumers are disabled by default.
     """
 
     def __init__(
@@ -111,6 +114,7 @@ class HoldemAgent:
         range_equity: bool = False,
         adaptive_range_equity: bool = False,
         skip_first_bet_narrowing: bool = False,
+        specialist_selector: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
@@ -122,12 +126,39 @@ class HoldemAgent:
             raise ValueError("adaptive_range_equity must be a bool")
         if type(skip_first_bet_narrowing) is not bool:
             raise ValueError("skip_first_bet_narrowing must be a bool")
+        if type(specialist_selector) is not bool:
+            raise ValueError("specialist_selector must be a bool")
         if adaptive_range_equity and not range_equity:
             raise ValueError("adaptive_range_equity requires range_equity")
         if skip_first_bet_narrowing and (not range_equity or adaptive_range_equity):
             raise ValueError(
                 "skip_first_bet_narrowing requires non-adaptive range_equity"
             )
+        if specialist_selector:
+            if params != DEFAULT_PARAMS or any(
+                (
+                    safe_exploit,
+                    range_equity,
+                    adaptive_range_equity,
+                    skip_first_bet_narrowing,
+                )
+            ):
+                raise ValueError(
+                    "specialist_selector requires the canonical base configuration"
+                )
+            if opponent_memory is not None and (
+                not isinstance(opponent_memory, OpponentMemory)
+                or opponent_memory.match_key is not None
+                or opponent_memory.prior is not None
+                or opponent_memory.current
+                or opponent_memory.processed
+                or opponent_memory.rejected
+                or opponent_memory.starts
+                or opponent_memory.ended
+                or opponent_memory.identity_conflict
+                or opponent_memory.postflop is not None
+            ):
+                raise ValueError("specialist_selector requires fresh opponent memory")
         self.params = params.clipped()
         self.rng = rng
         self.samples = samples
@@ -150,6 +181,7 @@ class HoldemAgent:
         self.range_estimator = RangeEstimator(preflop_config, range_config)
         self.adaptive_range_equity = adaptive_range_equity
         self.range_diagnostics = RangeDiagnostics() if adaptive_range_equity else None
+        self.specialist_selector = SpecialistSelector() if specialist_selector else None
 
     def shove_estimate(self, context: preflop.PreflopContext) -> dict | None:
         """Adaptive shove-range estimate for a shove decision, else None."""
@@ -312,6 +344,24 @@ class HoldemAgent:
     def decide(
         self, state: DecisionState, *, equity_estimator=estimate_equity
     ) -> Decision:
+        params, use_range = self.params, self.range_equity
+        selected = None
+        if self.specialist_selector is not None:
+            memory = self.opponent_memory
+            eligible = (
+                memory is not None
+                and memory.ended is False
+                and memory.identity_conflict is False
+                and memory.prior is None
+            )
+            selected = self.specialist_selector.policy(
+                getattr(state, "round_id", None),
+                getattr(state, "hand_number", None),
+                getattr(state, "your_seat", None),
+                scope=memory.match_key if memory is not None else None,
+                eligible=eligible,
+            )
+            params, use_range = selected.params, selected.range_equity
         valid = set(state.valid_actions)
         if not valid:
             raise ValueError("ChipZen requested a decision without legal actions")
@@ -325,7 +375,7 @@ class HoldemAgent:
             mapped[ActionType.FOLD] = Decision("fold")
         if "raise" in valid and state.max_raise > 0:
             mapped[ActionType.RAISE] = Decision(
-                "raise", raise_amount(state, self.params.aggression)
+                "raise", raise_amount(state, params.aggression)
             )
         elif "all_in" in valid:
             # Older SDK vocabulary: only emit this if the server offers it.
@@ -339,7 +389,7 @@ class HoldemAgent:
             return action
 
         villain = None
-        if self.range_equity:
+        if use_range:
             overrides, adaptation_reason = (), "insufficient_evidence"
             if self.adaptive_range_equity:
                 try:
@@ -388,10 +438,14 @@ class HoldemAgent:
                     return mapped[action]
             return next(iter(mapped.values()))
 
+        if self.specialist_selector is not None:
+            self.specialist_selector.record_equity(
+                selected, "range" if villain is not None else "uniform"
+            )
         probs = action_probs_from_strength(
             strength,
             list(mapped),
             0 if passive == "check" else state.to_call,
-            betting_params(state, self.params),
+            betting_params(state, params),
         )
         return mapped[sample_action(self.rng, probs)]
