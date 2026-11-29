@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "resources": {"workers": 2, "min_free_mib": 1024},
+  "experiments": [
+    {
+      "id": "E0031",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Confirm unchanged v1 only when the user starts it. Keep native verdicts diagnostic. Complete all five arms. Do not retune, promote or deploy.",
+      "specs": [
+        {"path": "specs/E0031-canonical.json", "spec_hash": "d73948c4f39db0ccc46673dd31ec2778670e3e1f5dfed6adc0dc73763a1279b1"},
+        {"path": "specs/E0031-uniform-value.json", "spec_hash": "5bae6982993464c0e3d7dced04a2b0764241a3fe35c9252d5479629c7d72fb24"},
+        {"path": "specs/E0031-range-value.json", "spec_hash": "6320502b3f8f120cac493382d971238d4c5e04803c4637cc2eca37f16cdd09ae"},
+        {"path": "specs/E0031-range-sharp.json", "spec_hash": "1e8a0587e90a1a3b56111f8a8d25fc328b56f33692c0454e7c85fb483344b16d"},
+        {"path": "specs/E0031-selector.json", "spec_hash": "06c8f5474b625ff17bf819bad6e6c8c79bf6e1169d8039e3edbf942576569230"}
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0032",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Confirm unchanged v1 only when the user starts it. Keep native verdicts diagnostic. Complete all five arms. Do not retune, promote or deploy.",
+      "specs": [
+        {"path": "specs/E0032-canonical.json", "spec_hash": "c178e6a2591ba059bb9525722509ae1b9f39cf0d9ff1fd9c45da9793faf67623"},
+        {"path": "specs/E0032-uniform-value.json", "spec_hash": "9fff132a04d7299959a8291037fbcb54976f1b7422661644ef60981ecf5ccd1f"},
+        {"path": "specs/E0032-range-value.json", "spec_hash": "81999334513865d90b35f2c6123bcd5f27655d67dbe63ff3c628b5ae887e9c2a"},
+        {"path": "specs/E0032-range-sharp.json", "spec_hash": "7e2d0f94bfe78aafabb47397e434966dcaefe88d3800f2b454b70dc5760247a2"},
+        {"path": "specs/E0032-selector.json", "spec_hash": "09594b19f8952b98a178e47163085cbc4b4d3aca26a5f59bbf37ca83fdf1c760"}
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0033",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Confirm unchanged v1 only when the user starts it. Keep native verdicts diagnostic. Complete all five arms. Do not retune, promote or deploy.",
+      "specs": [
+        {"path": "specs/E0033-canonical.json", "spec_hash": "b45b08bd23ffb58dbfc6c8c711ab2a4e8ece279c16e1691bccabd440277debc1"},
+        {"path": "specs/E0033-uniform-value.json", "spec_hash": "95b2b49f560acc970789aedfa634c2b4c7b2f983920dd9482012a222c1ec9076"},
+        {"path": "specs/E0033-range-value.json", "spec_hash": "6e6915b20f1f4b9778b95fc710908fdbe6cbf91d0296be2fe0618574a6e0eb2f"},
+        {"path": "specs/E0033-range-sharp.json", "spec_hash": "922b3f93092ce46c0f7f7a9c6a128c1cae47c9568042faf7434aeb5fa2ff67e7"},
+        {"path": "specs/E0033-selector.json", "spec_hash": "98191b80ce10e5b76298495566f349729dd9db882c302ce32db20e01a51b27fb"}
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "E0034",
+      "governance": "LOCAL_APPROVED",
+      "reason": "Confirm unchanged v1 only when the user starts it. Keep native verdicts diagnostic. Complete all five arms. Do not retune, promote or deploy.",
+      "specs": [
+        {"path": "specs/E0034-canonical.json", "spec_hash": "a488d3b81ed98ce7df0374ed9fab85448973b05f42ea4d1e836705c1a7945da4"},
+        {"path": "specs/E0034-uniform-value.json", "spec_hash": "57f3b7342260b8f40edcb0e3fdca85d3d25a058b6ac6db191484fd63bb005e63"},
+        {"path": "specs/E0034-range-value.json", "spec_hash": "f14d0654ff53c0e7123ca2ec35605713a6ecff8ad9a3aa7bc8d191826e0c9513"},
+        {"path": "specs/E0034-range-sharp.json", "spec_hash": "a55114dc94221590806b34fd4a8891e173466afa1f5b754c81f514c81468af00"},
+        {"path": "specs/E0034-selector.json", "spec_hash": "f4adcc9619222614e47b36e088f6522ab006a9bc6b52de04a7f7134e333da97b"}
+      ],
+      "depends_on": []
+    }
+  ]
+}

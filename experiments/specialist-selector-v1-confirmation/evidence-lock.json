@@ -1,0 +1,260 @@
+{
+  "lock_schema_version": 1,
+  "locked_at": "2026-11-29T13:33:54Z",
+  "audit": "PASS",
+  "study_hash": "sha256:7d667aef985372eaba241936b236409293dcb8c031954ee92f8e44c1c0fd2194",
+  "rule_hash": "sha256:8a5fb29472809925b51908970e82226052f188595b4c5c2da128eb3d172383e1",
+  "library_hash": "sha256:1a3b556e8d7c6acc2e850f7c331f9e5272bf027ea8de765caaf2761ace1f8596",
+  "programme_digest": "sha256:b69c129fc0b603ce50cbc35cebc624139aded56e6fdec4400a250ac405889caf",
+  "development_input_commit": "bf7f355635587f90cbd1210417b9284361617a98",
+  "source_sha": "c5a94b2ce29b8a2d21e1b256dc73cecef808d5d9",
+  "evaluation_revision": "sha256:eb5dea750de97a53912fb332f1eaa2e30b56ec8d8eac660a127dbb169d2189f4",
+  "policy_revision": "sha256:f8cf7ebf0d97de663ab51c1890b6ad73d982d05b7b845c3ba9ab37540f333c1f",
+  "development_root": "runs-specialist-selector-v1-development",
+  "spec_hashes": {
+    "E0027": {
+      "canonical": "770733db3ce3abaf8a3b9330350e4f0f2f3ecf8a798b0f5e318af2c49e83472c",
+      "uniform-value": "1f51f0d83f98b4a351207be067f28ce1d613ed92deb6e412d0ebb7ed1c15f276",
+      "range-value": "1a6c693eafc8f8f32019b4771b0094851214e19a9f6b512dafbc9c4f5fab8343",
+      "range-sharp": "15d4fa0a538a72c36e36547f056fd11089647a3bfc5ea9200316f64dbdc16ccb",
+      "selector": "b9b0869bd1b5b626df86ab018eb372a6e1736816ef801979b6bbe4fb19bcecab"
+    },
+    "E0028": {
+      "canonical": "2429f21a5d72839de7cedb867d9d569fb549f118c2052701dca1362cbcc6e6d3",
+      "uniform-value": "302ac812333f3e1aa44756bc485ae0a8b16e46a8752ba8e1379e87fd488b710e",
+      "range-value": "e8b82a19e205ca13828ab5746444b36a2e4592e6ddbaeb5ae96ff80576eacd78",
+      "range-sharp": "298e3f7d8f37179205d69661b8edd11b994e17d2e9953ee906cda972a6c182d1",
+      "selector": "496df91e85c96edfc4edfb9ac2581f60bac0fec75be4c03a2c442ceef9bb2180"
+    },
+    "E0029": {
+      "canonical": "2083c4115a102591b09708cd73d4a8a7bebd978687fc53583e1b984df9902d67",
+      "uniform-value": "1b91c8b3a939e08b831715217695f8ede4c4ac4aeda955127bed6272e23e72ad",
+      "range-value": "20dcc62e1f9064cd680b6660d9e6bc081467f66c1415bbfe889a824f1535a647",
+      "range-sharp": "6d6e40dd91c0d873698af4e896c5f27c7d92dfad5099607c60869124ab5b9c39",
+      "selector": "e407d5dad804cc09eb5861ec1b80b6a28c5b35cc81fafd37768f18cb7ef21293"
+    },
+    "E0030": {
+      "canonical": "6ba0064bf46f85b991d88170f8a57be8cf8e7dc3cdb5e0e2b6532a1d69aaf3e3",
+      "uniform-value": "e4f57b4d3cf070eeee6ba783ca61d082f0eb76107e82c0b757bc4e7bbe6c7a1a",
+      "range-value": "01edc5eabb9bdd3ddb7dd1f2c4d9b81edd1668478390f8755e494d659ea19220",
+      "range-sharp": "0f63e717f1c6bb6919d600bfe22a536f286cd2f447c155c5b68b8a6916c0b59a",
+      "selector": "c2845c08f7ce5d40592ceabe2e9dd744d2b42ac9eae344ca1999a32962cc7160"
+    }
+  },
+  "run_ids": [
+    "E0027.canonical.770733db3ce3.s000000-000010.20261129T060641Z.2235558",
+    "E0027.canonical.770733db3ce3.s000010-000020.20261129T061120Z.2235558",
+    "E0027.canonical.770733db3ce3.s000020-000030.20261129T061711Z.2235558",
+    "E0027.canonical.770733db3ce3.s000030-000040.20261129T062259Z.2235558",
+    "E0027.range-sharp.15d4fa0a538a.s000000-000010.20261129T060804Z.2235558",
+    "E0027.range-sharp.15d4fa0a538a.s000010-000020.20261129T061351Z.2235558",
+    "E0027.range-sharp.15d4fa0a538a.s000020-000030.20261129T061949Z.2235558",
+    "E0027.range-sharp.15d4fa0a538a.s000030-000040.20261129T062537Z.2235558",
+    "E0027.range-value.1a6c693eafc8.s000000-000010.20261129T060758Z.2235561",
+    "E0027.range-value.1a6c693eafc8.s000010-000020.20261129T061350Z.2235561",
+    "E0027.range-value.1a6c693eafc8.s000020-000030.20261129T061926Z.2235561",
+    "E0027.range-value.1a6c693eafc8.s000030-000040.20261129T062529Z.2235561",
+    "E0027.selector.b9b0869bd1b5.s000000-000010.20261129T061103Z.2235561",
+    "E0027.selector.b9b0869bd1b5.s000010-000020.20261129T061642Z.2235561",
+    "E0027.selector.b9b0869bd1b5.s000020-000030.20261129T062230Z.2235561",
+    "E0027.selector.b9b0869bd1b5.s000030-000040.20261129T062844Z.2235561",
+    "E0027.uniform-value.1f51f0d83f98.s000000-000010.20261129T060641Z.2235561",
+    "E0027.uniform-value.1f51f0d83f98.s000010-000020.20261129T061234Z.2235558",
+    "E0027.uniform-value.1f51f0d83f98.s000020-000030.20261129T061831Z.2235558",
+    "E0027.uniform-value.1f51f0d83f98.s000030-000040.20261129T062420Z.2235558",
+    "E0028.canonical.2429f21a5d72.s000000-000010.20261129T063205Z.2555844",
+    "E0028.canonical.2429f21a5d72.s000010-000020.20261129T063448Z.2555844",
+    "E0028.canonical.2429f21a5d72.s000020-000030.20261129T063810Z.2555844",
+    "E0028.canonical.2429f21a5d72.s000030-000040.20261129T064141Z.2555844",
+    "E0028.range-sharp.298e3f7d8f37.s000000-000010.20261129T063255Z.2555844",
+    "E0028.range-sharp.298e3f7d8f37.s000010-000020.20261129T063624Z.2555844",
+    "E0028.range-sharp.298e3f7d8f37.s000020-000030.20261129T063952Z.2555844",
+    "E0028.range-sharp.298e3f7d8f37.s000030-000040.20261129T064328Z.2555844",
+    "E0028.range-value.e8b82a19e205.s000000-000010.20261129T063251Z.2555847",
+    "E0028.range-value.e8b82a19e205.s000010-000020.20261129T063614Z.2555847",
+    "E0028.range-value.e8b82a19e205.s000020-000030.20261129T063929Z.2555847",
+    "E0028.range-value.e8b82a19e205.s000030-000040.20261129T064256Z.2555847",
+    "E0028.selector.496df91e85c9.s000000-000010.20261129T063432Z.2555847",
+    "E0028.selector.496df91e85c9.s000010-000020.20261129T063752Z.2555847",
+    "E0028.selector.496df91e85c9.s000020-000030.20261129T064111Z.2555847",
+    "E0028.selector.496df91e85c9.s000030-000040.20261129T064443Z.2555847",
+    "E0028.uniform-value.302ac812333f.s000000-000010.20261129T063205Z.2555847",
+    "E0028.uniform-value.302ac812333f.s000010-000020.20261129T063538Z.2555844",
+    "E0028.uniform-value.302ac812333f.s000020-000030.20261129T063901Z.2555844",
+    "E0028.uniform-value.302ac812333f.s000030-000040.20261129T064233Z.2555844",
+    "E0029.canonical.2083c4115a10.s000000-000010.20261129T064644Z.2750944",
+    "E0029.canonical.2083c4115a10.s000010-000020.20261129T065119Z.2750944",
+    "E0029.canonical.2083c4115a10.s000020-000030.20261129T065657Z.2750941",
+    "E0029.canonical.2083c4115a10.s000030-000040.20261129T070128Z.2750941",
+    "E0029.range-sharp.6d6e40dd91c0.s000000-000010.20261129T064804Z.2750944",
+    "E0029.range-sharp.6d6e40dd91c0.s000010-000020.20261129T065352Z.2750941",
+    "E0029.range-sharp.6d6e40dd91c0.s000020-000030.20261129T065816Z.2750941",
+    "E0029.range-sharp.6d6e40dd91c0.s000030-000040.20261129T070407Z.2750944",
+    "E0029.range-value.20dcc62e1f90.s000000-000010.20261129T064801Z.2750941",
+    "E0029.range-value.20dcc62e1f90.s000010-000020.20261129T065244Z.2750944",
+    "E0029.range-value.20dcc62e1f90.s000020-000030.20261129T065816Z.2750944",
+    "E0029.range-value.20dcc62e1f90.s000030-000040.20261129T070250Z.2750941",
+    "E0029.selector.e407d5dad804.s000000-000010.20261129T065107Z.2750941",
+    "E0029.selector.e407d5dad804.s000010-000020.20261129T065539Z.2750944",
+    "E0029.selector.e407d5dad804.s000020-000030.20261129T070124Z.2750944",
+    "E0029.selector.e407d5dad804.s000030-000040.20261129T070551Z.2750941",
+    "E0029.uniform-value.1b91c8b3a939.s000000-000010.20261129T064644Z.2750941",
+    "E0029.uniform-value.1b91c8b3a939.s000010-000020.20261129T065230Z.2750941",
+    "E0029.uniform-value.1b91c8b3a939.s000020-000030.20261129T065657Z.2750944",
+    "E0029.uniform-value.1b91c8b3a939.s000030-000040.20261129T070246Z.2750944",
+    "E0030.canonical.6ba0064bf46f.s000000-000010.20261129T070746Z.3049706",
+    "E0030.canonical.6ba0064bf46f.s000010-000020.20261129T071352Z.3049706",
+    "E0030.canonical.6ba0064bf46f.s000020-000030.20261129T072159Z.3049709",
+    "E0030.canonical.6ba0064bf46f.s000030-000040.20261129T072828Z.3049706",
+    "E0030.range-sharp.0f63e717f1c6.s000000-000010.20261129T071025Z.3049706",
+    "E0030.range-sharp.0f63e717f1c6.s000010-000020.20261129T071844Z.3049709",
+    "E0030.range-sharp.0f63e717f1c6.s000020-000030.20261129T072503Z.3049706",
+    "E0030.range-sharp.0f63e717f1c6.s000030-000040.20261129T073316Z.3049709",
+    "E0030.range-value.01edc5eabb9b.s000000-000010.20261129T071022Z.3049709",
+    "E0030.range-value.01edc5eabb9b.s000010-000020.20261129T071626Z.3049706",
+    "E0030.range-value.01edc5eabb9b.s000020-000030.20261129T072434Z.3049709",
+    "E0030.range-value.01edc5eabb9b.s000030-000040.20261129T073113Z.3049706",
+    "E0030.selector.c2845c08f7ce.s000000-000010.20261129T071338Z.3049709",
+    "E0030.selector.c2845c08f7ce.s000010-000020.20261129T071944Z.3049706",
+    "E0030.selector.c2845c08f7ce.s000020-000030.20261129T072754Z.3049709",
+    "E0030.selector.c2845c08f7ce.s000030-000040.20261129T073432Z.3049706",
+    "E0030.uniform-value.e4f57b4d3cf0.s000000-000010.20261129T070746Z.3049709",
+    "E0030.uniform-value.e4f57b4d3cf0.s000010-000020.20261129T071610Z.3049709",
+    "E0030.uniform-value.e4f57b4d3cf0.s000020-000030.20261129T072228Z.3049706",
+    "E0030.uniform-value.e4f57b4d3cf0.s000030-000040.20261129T073041Z.3049709"
+  ],
+  "totals": {"shards": 80, "matches": 800, "hands": 320000},
+  "manifest_inventory": {
+    "algorithm": "SHA-256 of canonical JSON containing sorted [run_id, manifest_file_sha256] pairs",
+    "sha256": "39f2e1132a17e547bbff460ac4a8d8bba61a686c181a48817cb3d36db7a52d24"
+  },
+  "raw_and_derived_checksums": {
+    "runs": 80,
+    "entry_fields": ["run_id", "spec_hash", "shard", "manifest_sha256", "checksums"],
+    "algorithm": "SHA-256 of canonical JSON containing complete checksum entries sorted by run_id",
+    "sha256": "ac359067c0d2e96391432874d3d79e3a8b44c4c533f441b7eefa4b92b4aeb4e6"
+  },
+  "analysis_receipt_identities": {
+    "E0027": {
+      "evidence_key": "6ea1a37b7e2dc240986b4b9f8c452f90099cb937dd32f1c321f8247de4aeba3d",
+      "report_sha256": "18cf611a87a517ffd3b927cc3badbfbe25e09f6277d1e0a607860676893a55b0",
+      "receipt_sha256": "011a31a4afbb1a72bd7976870e1671169e6bb1da146ee5c2040694db8454c745"
+    },
+    "E0028": {
+      "evidence_key": "90e47776a876f18bc709d9cc76b6c76e1eeaa7f9819a9bc3f0e9f4fb63fc992e",
+      "report_sha256": "ce98c4f4e48f51cc61949ab6f8d3f624ade0f53ce53219dcaa6d6278355162a1",
+      "receipt_sha256": "1335032a9742a1ab9342fe0eb22ac8f5c56ca3333e5b5ed5094de976185edd1c"
+    },
+    "E0029": {
+      "evidence_key": "134510d5f1cdff85993a4fd6b91af9446ceeddd81b510fed5f34b5df7a4cb647",
+      "report_sha256": "7e847c32f6d7be9e29dd30741d3efe8211c40c5b8d97fd3340f4fdae4a96bdc2",
+      "receipt_sha256": "f55c147d23d18434a9b3150a746d624e03a4ae78f8f76e6108034fda59154fd7"
+    },
+    "E0030": {
+      "evidence_key": "ba36d8ec9cbff9556138f028b1390a8646a228f9b618499e5a514d69b94a8db2",
+      "report_sha256": "ecfd294ce40a286a0cebdb2c4d74aabfef5761d9c972aaf745ad9885bdb015ae",
+      "receipt_sha256": "bbbbc3153227c836ae2294ea70bf7ae839257534d125aa94672a2cb57556b816"
+    }
+  },
+  "complete_policy_configs": {
+    "canonical": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": false,
+      "range_equity": false,
+      "params": {"value_bet_threshold": 0.55, "call_threshold": 0.35, "bluff_freq": 0.15, "aggression": 0.8, "steepness": 8.0}
+    },
+    "uniform-value": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": false,
+      "range_equity": false,
+      "params": {"value_bet_threshold": 0.5, "call_threshold": 0.3333333333333333, "bluff_freq": 0.0, "aggression": 1.0, "steepness": 16.0}
+    },
+    "range-value": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": false,
+      "range_equity": true,
+      "params": {"value_bet_threshold": 0.5, "call_threshold": 0.3333333333333333, "bluff_freq": 0.0, "aggression": 1.0, "steepness": 16.0}
+    },
+    "range-sharp": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": false,
+      "range_equity": true,
+      "params": {"value_bet_threshold": 0.55, "call_threshold": 0.35, "bluff_freq": 0.15, "aggression": 0.8, "steepness": 16.0}
+    },
+    "selector": {
+      "opponent_memory": true,
+      "samples": 128,
+      "historical_prior": null,
+      "safe_exploit": false,
+      "adaptive_range_equity": false,
+      "skip_first_bet_narrowing": false,
+      "specialist_selector": true,
+      "range_equity": false,
+      "params": {"value_bet_threshold": 0.55, "call_threshold": 0.35, "bluff_freq": 0.15, "aggression": 0.8, "steepness": 8.0}
+    }
+  },
+  "policy_config_hashes": {
+    "canonical": "sha256:62f5b47e80e6b60f78c7e45a68e0c0efe1d32cb9000dda22686fae2b7f7a4616",
+    "uniform-value": "sha256:ab8f9d6e7bd160448a9b0b9c25f280814654524627ee45fe31960f542e9bbcb0",
+    "range-value": "sha256:a532f85c95b94f9213f964f6596c505b6b6642a5168d222fda8af63bd2b127cf",
+    "range-sharp": "sha256:4fd2cc334916973f54b9b3a4e3ce041ed9cefd3c6ac43328e4e56b5830cffb95",
+    "selector": "sha256:23c7b02c4cac4ef26c984cbfb5b58770be3674aba2ac9c73a001cc8011fa17cc"
+  },
+  "runtime_versions": {
+    "python": "3.13.15",
+    "implementation": "cpython",
+    "os": "Linux-7.3.5-x86_64-with-glibc2.42",
+    "chipzen_sdk": "0.4.0"
+  },
+  "recorded_git_heads": ["bf7f355635587f90cbd1210417b9284361617a98"],
+  "recorded_tracked_changes": [true],
+  "source_provenance_note": "Match committed and present evaluation bytes to the pinned source. Retain recorded dirty-tree flags. Do not claim per-run full-evaluation-source attestation or infer the contents of historical dirty files.",
+  "audit_artifacts": {
+    "audit_json_sha256": "fb6407da662b85e54ffb96b5377c9e00ebbabe27d41a40894504b0f050db0849",
+    "audit_script_sha256": "471ae09b9fce46947c839bec73bb91d9c130309f72e435c6e6ab8ff49dc9a863",
+    "availability": "Bind the reviewed temporary audit artifacts by hash. Reconstruct retained evidence identities without requiring temporary files to exist."
+  },
+  "audit_scope": {
+    "raw_and_derived": "Verify compressed and uncompressed raw digests, event counts, seals and all derived checksums. Regenerate normalized rows and compare their complete stream hashes.",
+    "outcomes": "Independently recompute raw per-match net returns from delivered hero starts and results. Include all blinds and all 400 hands. Verify role seeds, match indices, opponent assignment and full horizons.",
+    "telemetry": "Reconstruct completed-hand evidence and controller telemetry for all 160 selector matches. Verify the frozen profiles, reasons, assignments and effective-decision totals.",
+    "equity_counters": "Check schema, profile/backend compatibility and decision-count upper bounds. Do not claim independent verification of every equity invocation.",
+    "preservation": "Attribute preservation to the final clean audit after the status watcher stopped. Do not claim that no metadata changed during the earlier watcher-active inspection.",
+    "revalidation": "Reverify all 80 raw streams, all derived checksums, manifests, registry identities, receipts, source pins and runtime versions. Require the manifest inventory to match the reviewed semantic audit."
+  },
+  "descriptive_macro_differences_bb_per_100": {
+    "canonical": 302.151453125,
+    "uniform-value": 80.97853125,
+    "range-value": 81.167390625,
+    "range-sharp": 265.856890625
+  },
+  "routing_summary": {
+    "selector_matches": 160,
+    "validated_completed_hands": 64000,
+    "quarantined_matches": 0,
+    "emergency_fallbacks": 0,
+    "dropped_boundaries": 0
+  },
+  "outcome_use": "Keep development descriptive. Freeze unchanged v1 and all five configurations. Do not select controls, retune, resize confirmation or make confirmatory claims from these observations.",
+  "authority": "Bind development evidence only. Do not amend this lock with held-out outcomes. Do not launch, promote or deploy."
+}

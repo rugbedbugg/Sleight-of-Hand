@@ -654,6 +654,7 @@ def test_historical_study_inputs_remain_unchanged():
             ":(exclude)experiments/specialist-benchmark-v1",
             ":(exclude)experiments/specialist-benchmark-v1-confirmation",
             ":(exclude)experiments/specialist-selector-v1",
+            ":(exclude)experiments/specialist-selector-v1-confirmation",
         ],
         cwd=ROOT,
         check=True,

@@ -30,6 +30,13 @@ from tests.test_specialist_benchmark import (
 )
 
 STUDY = ROOT / "experiments/specialist-selector-v1"
+CONFIRMATION = ROOT / "experiments/specialist-selector-v1-confirmation"
+EVIDENCE_LOCK = (
+    "sha256:aa7fde4cd065dcb6fbd1e7d0675a9255e1b385ad4a92c6e98847258690a15032"
+)
+CONFIRMATION_PROGRAMME = (
+    "sha256:88ec8c5aff5ed9b565495518f2053005b41c62810855edf03fe44bb56ca5ba3f"
+)
 ARMS = ("canonical", "uniform-value", "range-value", "range-sharp", "selector")
 PATTERNS = [
     "bots/chipzen/*.py",
@@ -43,6 +50,48 @@ PATTERNS = [
 
 def metadata():
     return json.loads((STUDY / "study.json").read_text())
+
+
+def approved_spec_hashes(confirmation=CONFIRMATION):
+    study = metadata()
+    development = programme.load(STUDY / "programme.json")
+    assert development.digest == study["development"]["programme_digest"]
+    result = {s.spec_hash for item in development.items for s in item.specs}
+    if not confirmation.exists():
+        return result
+    lock_path = confirmation / "evidence-lock.json"
+    lock = json.loads(lock_path.read_text())
+    handoff = json.loads((confirmation / "handoff.json").read_text())
+    assert "sha256:" + sha256(canonical(lock)) == EVIDENCE_LOCK
+    assert handoff["evidence_lock_hash"] == EVIDENCE_LOCK
+    assert sha256(lock_path.read_bytes()) == handoff["evidence_lock_file_sha256"]
+    assert lock["audit"] == "PASS"
+    assert handoff["authority"] == "CONFIRMATION_ONLY"
+    assert (
+        lock["study_hash"]
+        == handoff["development_study_hash"]
+        == ("sha256:" + sha256(canonical(study)))
+    )
+    assert (
+        lock["programme_digest"]
+        == handoff["development_programme_digest"]
+        == development.digest
+    )
+    for key in ("rule_hash", "library_hash", "source_sha", "policy_revision"):
+        assert lock[key] == handoff[key] == study[key]
+    assert (
+        lock["evaluation_revision"]
+        == handoff["evaluation_revision"]
+        == study["evaluation_integrity"]["evaluation_revision"]
+    )
+    for key in ("root", "assignment", "development_experiments", "arms", "budget"):
+        assert handoff[key] == study["confirmation"][key]
+    for key in ("resources", "primary", "planning", "total_budget"):
+        assert handoff[key] == study[key]
+    approved = programme.load(confirmation / "programme.json")
+    assert approved.digest == handoff["programme_digest"] == CONFIRMATION_PROGRAMME
+    result.update(s.spec_hash for item in approved.items for s in item.specs)
+    return result
 
 
 def reserved_streams():
@@ -321,7 +370,7 @@ def test_role_streams_pair_within_opponents_and_are_fresh_across_both_stages():
     current = reserved_streams()
     assert len(current) == 3120
     assert not current.intersection(historical_reserved_streams())
-    identities = {s.spec_hash for item in approved.items for s in item.specs}
+    identities = approved_spec_hashes()
     for path in (ROOT / "experiments").rglob("*.json"):
         if path.parent.name == "specs":
             spec = load(path)
