@@ -7,7 +7,6 @@ import random
 import sys
 from dataclasses import replace
 
-from sleight_of_hand.engine.actions import ActionType
 from sleight_of_hand.holdem import preflop
 from sleight_of_hand.holdem.decision import Decision, DecisionState
 from sleight_of_hand.holdem.equity import estimate_equity
@@ -23,6 +22,7 @@ from sleight_of_hand.holdem.ranges import (
     equity_vs_range,
 )
 from sleight_of_hand.holdem.specialist import SpecialistSelector
+from sleight_of_hand.policy.actions import ActionType
 from sleight_of_hand.policy.heuristic import (
     DEFAULT_PARAMS,
     PolicyParams,

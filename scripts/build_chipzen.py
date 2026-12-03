@@ -27,7 +27,7 @@ def main() -> None:
     package = OUTPUT / "sleight_of_hand"
     package.mkdir()
     shutil.copy2(ROOT / "sleight_of_hand" / "__init__.py", package / "__init__.py")
-    for name in ("engine", "policy", "holdem"):
+    for name in ("policy", "holdem"):
         shutil.copytree(
             ROOT / "sleight_of_hand" / name,
             package / name,

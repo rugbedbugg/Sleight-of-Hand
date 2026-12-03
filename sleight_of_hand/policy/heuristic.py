@@ -23,7 +23,7 @@ import math
 import random
 from dataclasses import dataclass
 
-from ..engine.actions import ActionType
+from .actions import ActionType
 
 FOLD, CALL, RAISE = ActionType.FOLD, ActionType.CALL, ActionType.RAISE
 
@@ -33,13 +33,17 @@ class PolicyParams:
     """Genome / strategy parameters. All thresholds live on hand-strength's
     [0, 1] scale; see `hand_strength`."""
 
-    value_bet_threshold: float = 0.55  # strength above which we like to bet/raise for value
+    value_bet_threshold: float = (
+        0.55  # strength above which we like to bet/raise for value
+    )
     call_threshold: float = 0.35  # strength below which we lean toward folding to a bet
     bluff_freq: float = 0.15  # baseline probability of betting/raising a weak hand
-    aggression: float = 0.80  # probability of betting/raising a strong hand when able to
+    aggression: float = (
+        0.80  # probability of betting/raising a strong hand when able to
+    )
     steepness: float = 8.0  # how sharply probability transitions around the thresholds
 
-    def clipped(self) -> "PolicyParams":
+    def clipped(self) -> PolicyParams:
         def c(x, lo=0.0, hi=1.0):
             return max(lo, min(hi, x))
 
