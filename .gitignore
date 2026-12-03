@@ -5,7 +5,5 @@ __pycache__/
 *.egg-info/
 build/
 dist/
-runs/
-runs-safe-exploit-v1/
-runs-range-equity-v1/
-runs-adaptive-range-v1/
+runs*/
+.nix-dev-profile*

@@ -9,7 +9,9 @@ FOLD, CALL, RAISE = ActionType.FOLD, ActionType.CALL, ActionType.RAISE
 def test_strength_ordering():
     assert hand_strength(0, -1) < hand_strength(1, -1) < hand_strength(2, -1)
     assert hand_strength(2, 2) > hand_strength(1, -1)  # K pair beats bare high card
-    assert hand_strength(1, 2) < hand_strength(1, -1)  # bare Q worth less once a card is public
+    assert hand_strength(1, 2) < hand_strength(
+        1, -1
+    )  # bare Q worth less once a card is public
 
     # pairs strictly beat non-pairs of the same private rank
     assert hand_strength(2, 2) > hand_strength(2, 0)

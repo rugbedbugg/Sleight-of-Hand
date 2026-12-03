@@ -19,10 +19,17 @@ GENE_NAMES = list(GENE_BOUNDS)
 
 
 def random_genome(rng: random.Random) -> PolicyParams:
-    return PolicyParams(**{name: rng.uniform(lo, hi) for name, (lo, hi) in GENE_BOUNDS.items()})
+    return PolicyParams(
+        **{name: rng.uniform(lo, hi) for name, (lo, hi) in GENE_BOUNDS.items()}
+    )
 
 
-def mutate(genome: PolicyParams, rng: random.Random, rate: float = 0.25, sigma_frac: float = 0.15) -> PolicyParams:
+def mutate(
+    genome: PolicyParams,
+    rng: random.Random,
+    rate: float = 0.25,
+    sigma_frac: float = 0.15,
+) -> PolicyParams:
     """Gaussian creep mutation: each gene independently has probability
     `rate` of being perturbed by noise scaled to its own range."""
     values = {}
@@ -38,5 +45,8 @@ def mutate(genome: PolicyParams, rng: random.Random, rate: float = 0.25, sigma_f
 def crossover(a: PolicyParams, b: PolicyParams, rng: random.Random) -> PolicyParams:
     """Uniform crossover: each gene independently inherited from one
     parent or the other."""
-    values = {name: (getattr(a, name) if rng.random() < 0.5 else getattr(b, name)) for name in GENE_NAMES}
+    values = {
+        name: (getattr(a, name) if rng.random() < 0.5 else getattr(b, name))
+        for name in GENE_NAMES
+    }
     return PolicyParams(**values)

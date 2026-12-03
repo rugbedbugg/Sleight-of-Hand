@@ -83,7 +83,9 @@ def test_fold_ends_hand_immediately():
 def test_showdown_pair_beats_high_card():
     # p0 has K, public is K (pair). p1 has Q. Both check both rounds.
     rng = random.Random(0)
-    state = GameState(private=(2, 1), public=-1, round_no=1, to_act=0, round_state=RoundState())
+    state = GameState(
+        private=(2, 1), public=-1, round_no=1, to_act=0, round_state=RoundState()
+    )
     state = LeducGame.apply_action(state, CALL, rng=rng)
     state = LeducGame.apply_action(state, CALL, rng=rng)
     # force community to K by re-dealing deterministically
@@ -98,7 +100,9 @@ def test_showdown_pair_beats_high_card():
 
 def test_showdown_high_card_no_pair():
     rng = random.Random(0)
-    state = GameState(private=(2, 1), public=-1, round_no=1, to_act=0, round_state=RoundState())
+    state = GameState(
+        private=(2, 1), public=-1, round_no=1, to_act=0, round_state=RoundState()
+    )
     state = LeducGame.apply_action(state, CALL, rng=rng)
     state = LeducGame.apply_action(state, CALL, rng=rng)
     state = state.clone(public=0)  # J on board, neither pairs
@@ -111,7 +115,9 @@ def test_showdown_high_card_no_pair():
 
 def test_showdown_split_pot_on_tie():
     rng = random.Random(0)
-    state = GameState(private=(1, 1), public=-1, round_no=1, to_act=0, round_state=RoundState())
+    state = GameState(
+        private=(1, 1), public=-1, round_no=1, to_act=0, round_state=RoundState()
+    )
     state = LeducGame.apply_action(state, CALL, rng=rng)
     state = LeducGame.apply_action(state, CALL, rng=rng)
     state = state.clone(public=2)

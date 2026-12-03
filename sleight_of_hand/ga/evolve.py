@@ -13,8 +13,8 @@ pressure without making fitness fully non-stationary.
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 from ..agents.base import Agent
 from ..agents.baselines import RuleBasedAgent
@@ -74,23 +74,33 @@ class GeneticAlgorithm:
         self.config = config
         self.opponent_pool = opponent_pool
 
-    def evaluate_fitness(self, genome: PolicyParams, rng: random.Random, champion: PolicyParams | None) -> float:
+    def evaluate_fitness(
+        self, genome: PolicyParams, rng: random.Random, champion: PolicyParams | None
+    ) -> float:
         cfg = self.config
         contender = RuleBasedAgent(params=genome, rng=rng)
         scores = []
         for factory in self.opponent_pool.values():
             opponent = factory()
-            result = play_match(contender, opponent, cfg.n_hands_per_opponent, rng, game=self.game)
+            result = play_match(
+                contender, opponent, cfg.n_hands_per_opponent, rng, game=self.game
+            )
             scores.append(result.mbb_a)
         baseline_score = sum(scores) / len(scores)
 
         if champion is not None and cfg.coevolve_frac > 0:
             champ_agent = RuleBasedAgent(params=champion, rng=rng)
-            champ_result = play_match(contender, champ_agent, cfg.n_hands_per_opponent, rng, game=self.game)
-            return (1 - cfg.coevolve_frac) * baseline_score + cfg.coevolve_frac * champ_result.mbb_a
+            champ_result = play_match(
+                contender, champ_agent, cfg.n_hands_per_opponent, rng, game=self.game
+            )
+            return (
+                1 - cfg.coevolve_frac
+            ) * baseline_score + cfg.coevolve_frac * champ_result.mbb_a
         return baseline_score
 
-    def run(self, callback: Callable[[GenerationStats], None] | None = None) -> GAResult:
+    def run(
+        self, callback: Callable[[GenerationStats], None] | None = None
+    ) -> GAResult:
         cfg = self.config
         rng = random.Random(cfg.seed)
         population = [random_genome(rng) for _ in range(cfg.population_size)]
@@ -99,7 +109,9 @@ class GeneticAlgorithm:
 
         for gen in range(cfg.n_generations):
             fitnesses = [self.evaluate_fitness(g, rng, champion) for g in population]
-            order = sorted(range(len(population)), key=lambda i: fitnesses[i], reverse=True)
+            order = sorted(
+                range(len(population)), key=lambda i: fitnesses[i], reverse=True
+            )
 
             gen_best_genome = population[order[0]]
             gen_stats = GenerationStats(
@@ -123,8 +135,15 @@ class GeneticAlgorithm:
             while len(new_population) < cfg.population_size:
                 p1 = _tournament_select(population, fitnesses, rng, cfg.tournament_size)
                 p2 = _tournament_select(population, fitnesses, rng, cfg.tournament_size)
-                child = crossover(p1, p2, rng) if rng.random() < cfg.crossover_rate else p1
-                child = mutate(child, rng, rate=cfg.mutation_rate, sigma_frac=cfg.mutation_sigma_frac)
+                child = (
+                    crossover(p1, p2, rng) if rng.random() < cfg.crossover_rate else p1
+                )
+                child = mutate(
+                    child,
+                    rng,
+                    rate=cfg.mutation_rate,
+                    sigma_frac=cfg.mutation_sigma_frac,
+                )
                 new_population.append(child)
             population = new_population
 

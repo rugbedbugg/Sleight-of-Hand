@@ -179,7 +179,7 @@ implementation from a registry.
 
 ```python
 class Game(Protocol):
-    spec: GameSpec                      # name, num_players, bet sizes, blinds, raise cap
+    spec: GameSpec  # name, num_players, bet sizes, blinds, raise cap
 
     def new_hand(self, rng) -> State: ...
     def legal_actions(self, state) -> list[Action]: ...
@@ -213,7 +213,7 @@ uniform decision nodes, `action_probs` generalizes to
 interface is unchanged:
 
 ```python
-Action = ActionType | DrawAction     # ActionType: FOLD | CALL | RAISE
+Action = ActionType | DrawAction  # ActionType: FOLD | CALL | RAISE
 ```
 
 Leduc only ever produces `ActionType`, so the existing engine, agents and

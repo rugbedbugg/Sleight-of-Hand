@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import argparse
 
-from .engine.registry import DEFAULT_GAMEMODE, all_gamemodes, available_games, get_game
 from .engine.protocol import Game
+from .engine.registry import DEFAULT_GAMEMODE, all_gamemodes, available_games, get_game
 
 
 def add_gamemode_arg(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:

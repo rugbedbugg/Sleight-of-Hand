@@ -71,7 +71,10 @@ def node_value(
 
     legal = game.legal_actions(state)
     children = {
-        a: node_value(game.apply_action(state, a), my_player, opponent_params, mode, game) for a in legal
+        a: node_value(
+            game.apply_action(state, a), my_player, opponent_params, mode, game
+        )
+        for a in legal
     }
 
     if state.to_act == my_player:

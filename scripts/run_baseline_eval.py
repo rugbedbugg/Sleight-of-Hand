@@ -19,9 +19,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import numpy as np
 
-from sleight_of_hand.cli import add_gamemode_arg, resolve_game
-from sleight_of_hand.agents.baselines import AlwaysCallAgent, RandomAgent, RuleBasedAgent
+from sleight_of_hand.agents.baselines import (
+    AlwaysCallAgent,
+    RandomAgent,
+    RuleBasedAgent,
+)
 from sleight_of_hand.agents.bayes_search_agent import BayesSearchAgent
+from sleight_of_hand.cli import add_gamemode_arg, resolve_game
 from sleight_of_hand.eval.harness import round_robin
 from sleight_of_hand.eval.plotting import diverging_cmap, new_figure
 from sleight_of_hand.policy.heuristic import PolicyParams
@@ -40,7 +44,9 @@ def build_agent_factories(ga_genome: PolicyParams | None):
         ),
     }
     if ga_genome is not None:
-        factories["ga_tuned"] = lambda: RuleBasedAgent(params=ga_genome, rng=random.Random(), name="ga_tuned")
+        factories["ga_tuned"] = lambda: RuleBasedAgent(
+            params=ga_genome, rng=random.Random(), name="ga_tuned"
+        )
     return factories
 
 
@@ -48,7 +54,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--hands", type=int, default=4000)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--genome", type=str, default=os.path.join(RESULTS_DIR, "ga_best_genome.json"))
+    parser.add_argument(
+        "--genome", type=str, default=os.path.join(RESULTS_DIR, "ga_best_genome.json")
+    )
     add_gamemode_arg(parser)
     args = parser.parse_args()
     game = resolve_game(args)
@@ -59,7 +67,9 @@ def main():
             ga_genome = PolicyParams(**json.load(f)["params"])
         print(f"Loaded GA-tuned genome from {args.genome}")
     else:
-        print(f"No saved GA genome at {args.genome}; run scripts/run_ga.py first for the full matrix.")
+        print(
+            f"No saved GA genome at {args.genome}; run scripts/run_ga.py first for the full matrix."
+        )
 
     factories = build_agent_factories(ga_genome)
     names = list(factories.keys())
@@ -98,7 +108,15 @@ def main():
         for j in range(len(names)):
             if i == j:
                 continue
-            ax.text(j, i, f"{matrix[i, j]:.0f}", ha="center", va="center", fontsize=8, color="#0b0b0b")
+            ax.text(
+                j,
+                i,
+                f"{matrix[i, j]:.0f}",
+                ha="center",
+                va="center",
+                fontsize=8,
+                color="#0b0b0b",
+            )
     fig.colorbar(im, ax=ax, label="mbb/hand (row vs column)", shrink=0.8)
     fig.tight_layout()
     fig_path = os.path.join(RESULTS_DIR, "win_rate_matrix.png")

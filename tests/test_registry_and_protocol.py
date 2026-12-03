@@ -77,7 +77,9 @@ def test_chance_wrappers_agree_with_the_leduc_specific_methods():
 
     assert state.awaiting_community
     assert game.awaiting_chance(state) is state.awaiting_community
-    assert game.chance_outcomes(state) == LeducGame.possible_community_cards(state, state.private)
+    assert game.chance_outcomes(state) == LeducGame.possible_community_cards(
+        state, state.private
+    )
 
     total = sum(p for _, p in game.chance_outcomes(state))
     assert total == pytest.approx(1.0)

@@ -1,6 +1,10 @@
 import random
 
-from sleight_of_hand.agents.baselines import AlwaysCallAgent, RandomAgent, RuleBasedAgent
+from sleight_of_hand.agents.baselines import (
+    AlwaysCallAgent,
+    RandomAgent,
+    RuleBasedAgent,
+)
 from sleight_of_hand.eval.harness import play_match, round_robin
 
 

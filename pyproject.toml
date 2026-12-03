@@ -29,3 +29,6 @@ include = ["sleight_of_hand*", "bots", "bots.chipzen"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"

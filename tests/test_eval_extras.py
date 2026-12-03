@@ -7,7 +7,9 @@ def test_belief_convergence_curve_trends_upward():
     steps, means, stderrs = belief_convergence_curve(n_hands=300, seed=1)
     assert len(steps) == len(means) == len(stderrs)
     assert means[0] < 0.4  # prior is close to uniform-ish over unseen cards
-    assert means[-1] > means[0]  # posterior should end up sharper than the prior on average
+    assert (
+        means[-1] > means[0]
+    )  # posterior should end up sharper than the prior on average
 
 
 def test_exploitability_is_near_zero_for_a_reasonable_strategy_and_positive_for_a_bad_one():
@@ -15,7 +17,11 @@ def test_exploitability_is_near_zero_for_a_reasonable_strategy_and_positive_for_
     result_reasonable = estimate_exploitability(reasonable, n_hands=600, seed=0)
 
     always_bet_never_fold = PolicyParams(
-        value_bet_threshold=0.0, call_threshold=0.0, bluff_freq=1.0, aggression=1.0, steepness=1.0
+        value_bet_threshold=0.0,
+        call_threshold=0.0,
+        bluff_freq=1.0,
+        aggression=1.0,
+        steepness=1.0,
     )
     result_bad = estimate_exploitability(always_bet_never_fold, n_hands=600, seed=0)
 

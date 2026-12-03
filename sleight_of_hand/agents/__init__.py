@@ -6,8 +6,8 @@ from .human import HumanAgent
 __all__ = [
     "Agent",
     "AlwaysCallAgent",
-    "RandomAgent",
-    "RuleBasedAgent",
     "BayesSearchAgent",
     "HumanAgent",
+    "RandomAgent",
+    "RuleBasedAgent",
 ]

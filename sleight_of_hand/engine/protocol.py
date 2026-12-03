@@ -57,7 +57,9 @@ class GameSpec:
     max_raises: int  # raise cap per betting round
     big_blind: int  # the mbb/hand denominator (see eval/harness.py)
     ante: int = 0
-    blinds: tuple[int, ...] = field(default_factory=tuple)  # (small, big), empty if antes
+    blinds: tuple[int, ...] = field(
+        default_factory=tuple
+    )  # (small, big), empty if antes
     has_draws: bool = False
 
     def __str__(self) -> str:  # pragma: no cover - cosmetic
@@ -86,7 +88,9 @@ class Game(Protocol):
         chance-pending states."""
         ...
 
-    def apply_action(self, state: Any, action: Action, rng: random.Random | None = None) -> Any:
+    def apply_action(
+        self, state: Any, action: Action, rng: random.Random | None = None
+    ) -> Any:
         """Apply `action`. With `rng`, any chance event this triggers is
         resolved immediately (real play). Without it, the returned state
         may report `awaiting_chance` for the caller to branch on (search)."""

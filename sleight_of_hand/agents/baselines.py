@@ -64,6 +64,10 @@ class RuleBasedAgent(Agent):
         player = state.to_act
         to_call = state.round_state.to_call(player)
         probs = action_probs(
-            state.private[player], state.public, legal_actions, to_call, params=self.params
+            state.private[player],
+            state.public,
+            legal_actions,
+            to_call,
+            params=self.params,
         )
         return sample_action(self.rng, probs)

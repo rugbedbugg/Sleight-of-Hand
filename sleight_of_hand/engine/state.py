@@ -40,7 +40,9 @@ class GameState:
     to_act: int  # 0 or 1
     round_state: RoundState
     round1_contrib: tuple[int, int] = (0, 0)  # frozen once round 2 starts
-    history: tuple[tuple[int, int], ...] = field(default_factory=tuple)  # (player, action)
+    history: tuple[tuple[int, int], ...] = field(
+        default_factory=tuple
+    )  # (player, action)
     done: bool = False
     folded: int = -1  # player index who folded, else -1
     awaiting_community: bool = False  # round 1 closed, community card not yet dealt
@@ -51,5 +53,5 @@ class GameState:
         r2 = self.round_state.contrib[player] if self.round_no >= 2 else 0
         return ANTE + r1 + r2
 
-    def clone(self, **changes) -> "GameState":
+    def clone(self, **changes) -> GameState:
         return replace(self, **changes)

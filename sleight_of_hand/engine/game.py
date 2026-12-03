@@ -93,7 +93,9 @@ class LeducGame:
 
     # --- transitions -----------------------------------------------------
     @staticmethod
-    def apply_action(state: GameState, action: ActionType, rng: random.Random | None = None) -> GameState:
+    def apply_action(
+        state: GameState, action: ActionType, rng: random.Random | None = None
+    ) -> GameState:
         """Apply `action` for the current player. If this closes round 1,
         the community card is drawn immediately using `rng` (real play). In
         search contexts, don't pass `rng`; instead check
@@ -121,8 +123,12 @@ class LeducGame:
             to_call = rs.to_call(player)
             contrib = list(rs.contrib)
             contrib[player] += to_call
-            new_rs = RoundState(contrib=tuple(contrib), n_actions=rs.n_actions + 1, raises=rs.raises)
-            new_state = state.clone(round_state=new_rs, history=history, to_act=1 - player)
+            new_rs = RoundState(
+                contrib=tuple(contrib), n_actions=rs.n_actions + 1, raises=rs.raises
+            )
+            new_state = state.clone(
+                round_state=new_rs, history=history, to_act=1 - player
+            )
             if new_rs.is_closed():
                 return LeducGame._close_round(new_state, rng=rng)
             return new_state
@@ -132,7 +138,9 @@ class LeducGame:
             bet_size = BET_SIZE[state.round_no]
             contrib = list(rs.contrib)
             contrib[player] += to_call + bet_size
-            new_rs = RoundState(contrib=tuple(contrib), n_actions=rs.n_actions + 1, raises=rs.raises + 1)
+            new_rs = RoundState(
+                contrib=tuple(contrib), n_actions=rs.n_actions + 1, raises=rs.raises + 1
+            )
             return state.clone(round_state=new_rs, history=history, to_act=1 - player)
 
         raise AssertionError("unreachable")
@@ -161,7 +169,9 @@ class LeducGame:
         return rng.choice(pool)
 
     @staticmethod
-    def possible_community_cards(state: GameState, known_private: tuple[int, int]) -> list[tuple[int, float]]:
+    def possible_community_cards(
+        state: GameState, known_private: tuple[int, int]
+    ) -> list[tuple[int, float]]:
         """Weighted outcomes for the community-card chance node, given both
         hole cards are known (used by search, where a hypothesis for the
         opponent's card has already been fixed)."""

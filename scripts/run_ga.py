@@ -14,8 +14,12 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from sleight_of_hand.agents.baselines import (
+    AlwaysCallAgent,
+    RandomAgent,
+    RuleBasedAgent,
+)
 from sleight_of_hand.cli import add_gamemode_arg, resolve_game
-from sleight_of_hand.agents.baselines import AlwaysCallAgent, RandomAgent, RuleBasedAgent
 from sleight_of_hand.eval.plotting import CATEGORICAL, new_figure
 from sleight_of_hand.ga.evolve import GAConfig, GeneticAlgorithm
 
@@ -56,7 +60,14 @@ def main():
     os.makedirs(RESULTS_DIR, exist_ok=True)
     genome_path = os.path.join(RESULTS_DIR, "ga_best_genome.json")
     with open(genome_path, "w") as f:
-        json.dump({"params": dataclasses.asdict(result.best_genome), "fitness_mbb_per_hand": result.best_fitness}, f, indent=2)
+        json.dump(
+            {
+                "params": dataclasses.asdict(result.best_genome),
+                "fitness_mbb_per_hand": result.best_fitness,
+            },
+            f,
+            indent=2,
+        )
     print(f"\nBest genome: {result.best_genome}")
     print(f"Wrote {genome_path}")
 
@@ -66,7 +77,9 @@ def main():
     worst = [s.worst_fitness for s in result.history]
 
     fig, ax = new_figure()
-    ax.fill_between(gens, worst, best, color=CATEGORICAL[0], alpha=0.12, label="population range")
+    ax.fill_between(
+        gens, worst, best, color=CATEGORICAL[0], alpha=0.12, label="population range"
+    )
     ax.plot(gens, best, color=CATEGORICAL[0], linewidth=2, label="best")
     ax.plot(gens, mean, color=CATEGORICAL[2], linewidth=2, linestyle="--", label="mean")
     ax.set_xlabel("generation")

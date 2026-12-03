@@ -2,7 +2,10 @@ import random
 
 import pytest
 
-from sleight_of_hand.agents.baselines import AlwaysCallAgent, RandomAgent, RuleBasedAgent
+from sleight_of_hand.agents.baselines import (
+    AlwaysCallAgent,
+    RandomAgent,
+)
 from sleight_of_hand.agents.bayes_search_agent import BayesSearchAgent
 from sleight_of_hand.engine.actions import ActionType
 from sleight_of_hand.engine.game import LeducGame
@@ -33,14 +36,17 @@ def test_choose_action_folds_weak_hand_facing_max_pressure():
     state = LeducGame.deal_hand_with_cards(0, 2)
     state = LeducGame.apply_action(state, CALL)
     state = LeducGame.apply_action(state, CALL)
-    state = LeducGame.deal_community(state, 1)  # community = Q, doesn't pair either hand
+    state = LeducGame.deal_community(
+        state, 1
+    )  # community = Q, doesn't pair either hand
     state = LeducGame.apply_action(state, RAISE)  # opponent bets round 2
     state = LeducGame.apply_action(state, RAISE)  # opponent raises again (I'm to act)
-    legal = LeducGame.legal_actions(state)
     belief = {2: 1.0}  # certain the opponent holds K
     action, values = choose_action(state, my_player=0, belief=belief)
     assert action == FOLD
-    assert values[FOLD] == pytest.approx(-5.0)  # ante(1) + round1 call(2) + round2 call(2)
+    assert values[FOLD] == pytest.approx(
+        -5.0
+    )  # ante(1) + round1 call(2) + round2 call(2)
 
 
 def test_choose_action_value_bets_the_nuts():
@@ -50,7 +56,6 @@ def test_choose_action_value_bets_the_nuts():
     state = LeducGame.apply_action(state, CALL)
     state = LeducGame.apply_action(state, CALL)
     state = LeducGame.deal_community(state, 2)
-    legal = LeducGame.legal_actions(state)
     belief = {0: 0.4, 1: 0.4, 2: 0.2}
     action, values = choose_action(state, my_player=0, belief=belief)
     assert action == RAISE
@@ -90,7 +95,11 @@ def test_expectiminimax_handles_extreme_opponent_params():
     # to ~0 and omit it from the returned dict; expectiminimax must still sum
     # correctly over the opponent node rather than KeyError on a legal action.
     extreme = PolicyParams(
-        value_bet_threshold=0.0, call_threshold=0.0, bluff_freq=1.0, aggression=1.0, steepness=1.0
+        value_bet_threshold=0.0,
+        call_threshold=0.0,
+        bluff_freq=1.0,
+        aggression=1.0,
+        steepness=1.0,
     )
     state = LeducGame.deal_hand_with_cards(2, 0)
     v = node_value(state, my_player=1, opponent_params=extreme, mode="expectiminimax")

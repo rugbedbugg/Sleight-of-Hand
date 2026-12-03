@@ -21,7 +21,13 @@ def test_crossover_gene_inherited_from_a_parent():
     a = random_genome(rng)
     b = random_genome(rng)
     child = crossover(a, b, rng)
-    for name in ["value_bet_threshold", "call_threshold", "bluff_freq", "aggression", "steepness"]:
+    for name in [
+        "value_bet_threshold",
+        "call_threshold",
+        "bluff_freq",
+        "aggression",
+        "steepness",
+    ]:
         v = getattr(child, name)
         assert v == getattr(a, name) or v == getattr(b, name)
 

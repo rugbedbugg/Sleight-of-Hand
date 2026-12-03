@@ -63,17 +63,24 @@ community reveal.
 
 ```
 sleight_of_hand/
-  - engine/       rules engine (pure functions over immutable GameState)
+  - engine/       Leduc rules engine (pure functions over immutable GameState)
   - policy/       the shared parametrized heuristic policy (genome / likelihood / opponent model)
   - bayes/        Bayesian opponent model
   - search/       expectiminimax search
   - agents/       baselines (random, always-call, rule-based) + the full BayesSearchAgent
   - ga/           genetic algorithm (genome, selection, crossover, mutation, elitism)
   - eval/         evaluation harness (mbb/hand), belief-accuracy, ablation, exploitability
-tests/          unit tests for every component above
-scripts/        experiment runners that produce results/ (plots, tables, best genome)
-demo.py         live demo: agent playing hands with belief state shown per decision
-results/        generated plots, CSVs, and the GA's best genome (produced by scripts/)
+  - cli.py        shared --gamemode CLI helpers
+  - holdem/       ChipZen No-Limit Hold'em policy, preflop/postflop, equity, and opponent memory
+  - experiments/  research control plane, local simulator, supervisor, optimizer, and screening
+  - solver_lab/   isolated river CFR+ teacher dataset generator and lookup adapter
+bots/chipzen/     ChipZen runtime adapter, accounting observer, and container files
+experiments/      reviewed research programmes, study manifests, and frozen specs
+docs/             architecture specifications and research design notes
+tests/            unit and contract tests for every component above
+scripts/          experiment runners, diagnostics, and ChipZen staging scripts
+demo.py           live demo: agent playing hands with belief state shown per decision
+results/          generated plots, CSVs, and the GA's best genome (produced by scripts/)
 ```
 
 ## Setup

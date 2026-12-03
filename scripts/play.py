@@ -24,17 +24,17 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from sleight_of_hand.agents.baselines import (  # noqa: E402
+from sleight_of_hand.agents.baselines import (
     AlwaysCallAgent,
     RandomAgent,
     RuleBasedAgent,
 )
-from sleight_of_hand.agents.bayes_search_agent import BayesSearchAgent  # noqa: E402
-from sleight_of_hand.agents.human import HumanAgent  # noqa: E402
-from sleight_of_hand.engine.actions import ActionType  # noqa: E402
-from sleight_of_hand.engine.cards import rank_name  # noqa: E402
-from sleight_of_hand.cli import add_gamemode_arg, resolve_game  # noqa: E402
-from sleight_of_hand.policy.heuristic import PolicyParams  # noqa: E402
+from sleight_of_hand.agents.bayes_search_agent import BayesSearchAgent
+from sleight_of_hand.agents.human import HumanAgent
+from sleight_of_hand.cli import add_gamemode_arg, resolve_game
+from sleight_of_hand.engine.actions import ActionType
+from sleight_of_hand.engine.cards import rank_name
+from sleight_of_hand.policy.heuristic import PolicyParams
 
 RESULTS_DIR = os.path.join(os.path.dirname(__file__), "..", "results")
 
@@ -77,7 +77,8 @@ def maybe_reveal(agent, human_seat: int, reveal: bool):
         print(f"      [AI belief over your card: {belief}]")
     if agent.last_action_values is not None:
         evs = ", ".join(
-            f"{ActionType(a).name}={v:+.2f}" for a, v in agent.last_action_values.items()
+            f"{ActionType(a).name}={v:+.2f}"
+            for a, v in agent.last_action_values.items()
         )
         print(f"      [AI search EVs: {evs}]")
 
@@ -89,7 +90,9 @@ def play_hand(hand_no, human, opponent, human_seat, rng, reveal, game):
     seats[ai_seat] = opponent
     names = {human_seat: "You", ai_seat: f"AI ({opponent.name})"}
 
-    print(f"\n{'=' * 66}\nHand {hand_no}   (you act {'first' if human_seat == 0 else 'second'})\n{'=' * 66}")
+    print(
+        f"\n{'=' * 66}\nHand {hand_no}   (you act {'first' if human_seat == 0 else 'second'})\n{'=' * 66}"
+    )
 
     state = game.new_hand(rng)
     print(f"  You are dealt: {rank_name(state.private[human_seat])}")
@@ -118,7 +121,9 @@ def play_hand(hand_no, human, opponent, human_seat, rng, reveal, game):
             f"AI had {rank_name(state.private[ai_seat])}, board was {rank_name(state.public)}"
         )
     human_payoff = p[human_seat]
-    verdict = "you win" if human_payoff > 0 else ("you lose" if human_payoff < 0 else "split")
+    verdict = (
+        "you win" if human_payoff > 0 else ("you lose" if human_payoff < 0 else "split")
+    )
     print(f"  Result: {human_payoff:+.1f} chips ({verdict}).")
     return human_payoff
 
@@ -132,16 +137,26 @@ def _verb(action: ActionType, to_call: int) -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument(
         "--opponent",
         choices=["bayes_search", "ga_tuned", "rule_based", "random", "always_call"],
         default="bayes_search",
         help="which AI agent to play against (default: bayes_search)",
     )
-    parser.add_argument("--hands", type=int, default=0, help="number of hands (0 = until you quit)")
-    parser.add_argument("--seed", type=int, default=None, help="RNG seed for a reproducible session")
-    parser.add_argument("--reveal", action="store_true", help="show the AI's belief and search EVs each turn")
+    parser.add_argument(
+        "--hands", type=int, default=0, help="number of hands (0 = until you quit)"
+    )
+    parser.add_argument(
+        "--seed", type=int, default=None, help="RNG seed for a reproducible session"
+    )
+    parser.add_argument(
+        "--reveal",
+        action="store_true",
+        help="show the AI's belief and search EVs each turn",
+    )
     add_gamemode_arg(parser)
     args = parser.parse_args()
 
@@ -156,7 +171,9 @@ def main():
 
     print("#" * 66)
     print(f"#  {game.spec.name} -- You vs {opponent.name}")
-    print("#  Actions: [f]old  [c]heck/call  [r]bet/raise. Round-1 bet=2, round-2 bet=4.")
+    print(
+        "#  Actions: [f]old  [c]heck/call  [r]bet/raise. Round-1 bet=2, round-2 bet=4."
+    )
     print("#  Pair with the board wins; else higher card wins; ties split.")
     print("#" * 66)
 
@@ -166,7 +183,9 @@ def main():
         while args.hands == 0 or hand_no < args.hands:
             hand_no += 1
             human_seat = (hand_no - 1) % 2  # alternate position each hand for fairness
-            bankroll += play_hand(hand_no, human, opponent, human_seat, rng, args.reveal, game)
+            bankroll += play_hand(
+                hand_no, human, opponent, human_seat, rng, args.reveal, game
+            )
             print(f"  Running total: {bankroll:+.1f} chips over {hand_no} hand(s).")
             if args.hands == 0:
                 cont = input("  Play another hand? [Y/n] ").strip().lower()
@@ -175,8 +194,10 @@ def main():
     except (EOFError, KeyboardInterrupt):
         print("\n  (session ended)")
 
-    print(f"\nFinal: {bankroll:+.1f} chips over {hand_no} hand(s) "
-          f"= {1000.0 * bankroll / max(1, hand_no) / 2:+.1f} mbb/hand vs {opponent.name}.")
+    print(
+        f"\nFinal: {bankroll:+.1f} chips over {hand_no} hand(s) "
+        f"= {1000.0 * bankroll / max(1, hand_no) / 2:+.1f} mbb/hand vs {opponent.name}."
+    )
 
 
 if __name__ == "__main__":

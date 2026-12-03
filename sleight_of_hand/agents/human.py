@@ -58,9 +58,7 @@ class HumanAgent(Agent):
             f"    your card: {rank_name(state.private[player])} | "
             f"board: {public} | round {state.round_no} | pot: {pot} | to call: {to_call}"
         )
-        menu = "  ".join(
-            f"[{_key(a)}] {_label(a, to_call)}" for a in legal_actions
-        )
+        menu = "  ".join(f"[{_key(a)}] {_label(a, to_call)}" for a in legal_actions)
         while True:
             raw = self._input(f"    your move ({menu}): ").strip().lower()
             action = _SYNONYMS.get(raw)

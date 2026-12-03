@@ -47,7 +47,9 @@ def get_game(name: str = DEFAULT_GAMEMODE) -> Game:
             f"gamemode {name!r} is specified but not implemented yet: {PLANNED[name]}. "
             f"Available now: {', '.join(available_games())}."
         )
-    raise ValueError(f"unknown gamemode {name!r}; available: {', '.join(available_games())}")
+    raise ValueError(
+        f"unknown gamemode {name!r}; available: {', '.join(available_games())}"
+    )
 
 
 def register(name: str, game: Game) -> None:

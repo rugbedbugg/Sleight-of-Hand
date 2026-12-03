@@ -56,8 +56,13 @@ def play_hand_with_belief_tracking(
 
     labels = [label for label, _ in model.trace]
     prob_true = [belief.get(true_card, 0.0) for _, belief in model.trace]
-    entropy = [-sum(p * math.log2(p) for p in belief.values() if p > 0) for _, belief in model.trace]
-    return BeliefTrace(true_card=true_card, labels=labels, prob_true_card=prob_true, entropy=entropy)
+    entropy = [
+        -sum(p * math.log2(p) for p in belief.values() if p > 0)
+        for _, belief in model.trace
+    ]
+    return BeliefTrace(
+        true_card=true_card, labels=labels, prob_true_card=prob_true, entropy=entropy
+    )
 
 
 def belief_convergence_curve(
@@ -71,7 +76,9 @@ def belief_convergence_curve(
     traces = []
     for i in range(n_hands):
         my_player = i % 2
-        traces.append(play_hand_with_belief_tracking(my_player, params, rng).prob_true_card)
+        traces.append(
+            play_hand_with_belief_tracking(my_player, params, rng).prob_true_card
+        )
 
     max_len = max(len(t) for t in traces)
     steps, means, stderrs = [], [], []

@@ -63,7 +63,9 @@ class BayesianOpponentModel:
         self.trace = [("prior", dict(self.belief))]
 
     # --- updates -----------------------------------------------------
-    def update_on_action(self, state_before: GameState, opponent: int, action: ActionType) -> None:
+    def update_on_action(
+        self, state_before: GameState, opponent: int, action: ActionType
+    ) -> None:
         """Bayes-update the belief after observing the opponent take
         `action` in `state_before` (the state prior to the action being
         applied)."""
@@ -83,7 +85,9 @@ class BayesianOpponentModel:
             new_belief = {c: p for c, p in self.belief.items()}
             total = sum(new_belief.values())
         self.belief = {c: p / total for c, p in new_belief.items()}
-        self.trace.append((f"P0{opponent}:{ActionType(action).name}", dict(self.belief)))
+        self.trace.append(
+            (f"P0{opponent}:{ActionType(action).name}", dict(self.belief))
+        )
 
     def update_on_public_card(self, public: int) -> None:
         """Bayesian update from observing the community card: a card of
@@ -124,7 +128,7 @@ def infer_belief(
     params: PolicyParams = DEFAULT_PARAMS,
     use_actions: bool = True,
     game: Game | None = None,
-) -> "BayesianOpponentModel":
+) -> BayesianOpponentModel:
     """Reconstruct the belief over the opponent's card from scratch by
     replaying `state.history` (this is a pure function of publicly known
     information: it only ever reads `state.private[my_player]`, never the

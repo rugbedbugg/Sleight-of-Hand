@@ -31,7 +31,9 @@ def test_belief_always_normalized_after_updates():
 def test_raise_shifts_belief_toward_stronger_cards():
     # Under DEFAULT_PARAMS, a K raises more often than a J. Observing a
     # raise should therefore increase our belief in K relative to J.
-    model = BayesianOpponentModel(my_card=1)  # I hold a Q, opponent has J or K unseen (2 copies each)
+    model = BayesianOpponentModel(
+        my_card=1
+    )  # I hold a Q, opponent has J or K unseen (2 copies each)
     state = LeducGame.deal_hand_with_cards(1, -1)
     prior_k = model.prob(2)
     model.update_on_action(state, opponent=1, action=RAISE)

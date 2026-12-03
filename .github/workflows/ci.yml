@@ -69,10 +69,10 @@ jobs:
           assert sys.prefix.endswith("/.venv"), f"not the job venv: {sys.prefix}"
           PY
 
-      - name: Lint and format the ChipZen port
+      - name: Lint and format
         run: |
-          ruff check --isolated bots/chipzen/bot.py sleight_of_hand/holdem scripts/build_chipzen.py scripts/generate_preflop_tables.py scripts/preflop_calibration.py scripts/audit_preflop.py scripts/shove_adaptation_report.py scripts/build_opponent_priors.py tests/test_chipzen.py tests/test_preflop.py tests/test_preflop_gate.py tests/test_shove_model.py tests/test_opponent_memory.py tests/test_opponent_memory_parity.py tests/test_opponent_profiles.py sleight_of_hand/experiments scripts/run_experiment.py scripts/run_experiment_batch.py scripts/analyze_experiment.py scripts/build_local_prior.py tests/test_experiment_spec.py tests/test_experiment_journal.py tests/test_experiment_local_platform.py tests/test_experiment_metrics.py tests/test_experiment_scheduler.py tests/test_experiment_chipzen.py tests/test_experiment_firewall.py tests/test_dependencies.py tests/test_experiment_supervisor.py tests/test_experiment_optimizer.py tests/test_experiment_screening.py tests/test_experiment_policy_epochs.py tests/test_safe_exploit.py tests/test_e0006.py tests/test_range_equity.py
-          ruff format --isolated --check bots/chipzen/bot.py sleight_of_hand/holdem scripts/build_chipzen.py scripts/generate_preflop_tables.py scripts/preflop_calibration.py scripts/audit_preflop.py scripts/shove_adaptation_report.py scripts/build_opponent_priors.py tests/test_chipzen.py tests/test_preflop.py tests/test_preflop_gate.py tests/test_shove_model.py tests/test_opponent_memory.py tests/test_opponent_memory_parity.py tests/test_opponent_profiles.py sleight_of_hand/experiments scripts/run_experiment.py scripts/run_experiment_batch.py scripts/analyze_experiment.py scripts/build_local_prior.py tests/test_experiment_spec.py tests/test_experiment_journal.py tests/test_experiment_local_platform.py tests/test_experiment_metrics.py tests/test_experiment_scheduler.py tests/test_experiment_chipzen.py tests/test_experiment_firewall.py tests/test_dependencies.py tests/test_experiment_supervisor.py tests/test_experiment_optimizer.py tests/test_experiment_screening.py tests/test_experiment_policy_epochs.py tests/test_safe_exploit.py tests/test_e0006.py tests/test_range_equity.py
+          ruff check .
+          ruff format --check .
 
       - name: Check the installed research CLI
         run: |
@@ -82,14 +82,7 @@ jobs:
 
       - name: Validate the isolated solver lab
         run: |
-          ruff check --isolated sleight_of_hand/solver_lab tests/test_solver_lab.py
-          ruff format --isolated --check sleight_of_hand/solver_lab tests/test_solver_lab.py
           python -m sleight_of_hand.solver_lab validate sleight_of_hand/solver_lab/data/dataset.json
-
-      - name: Lint range ablations and specialist contracts
-        run: |
-          ruff check --isolated tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py tests/test_specialist_benchmark.py tests/test_specialist_confirmation.py tests/test_specialist_selector.py tests/test_specialist_selector_study.py tests/test_specialist_selector_confirmation.py
-          ruff format --isolated --check tests/test_adaptive_range_equity.py tests/test_first_bet_knockout.py tests/test_specialist_benchmark.py tests/test_specialist_confirmation.py tests/test_specialist_selector.py tests/test_specialist_selector_study.py tests/test_specialist_selector_confirmation.py
 
       - name: Fetch the pinned research teacher
         run: |

@@ -15,9 +15,9 @@ import random
 from sleight_of_hand.agents.baselines import RuleBasedAgent
 from sleight_of_hand.agents.bayes_search_agent import BayesSearchAgent
 from sleight_of_hand.bayes.opponent_model import infer_belief
+from sleight_of_hand.cli import add_gamemode_arg, resolve_game
 from sleight_of_hand.engine.actions import ActionType
 from sleight_of_hand.engine.cards import rank_name
-from sleight_of_hand.cli import add_gamemode_arg, resolve_game
 from sleight_of_hand.policy.heuristic import DEFAULT_PARAMS
 
 SEARCH_SEAT = 0
@@ -43,7 +43,10 @@ def main():
     rng = random.Random(args.seed)
     search_agent = BayesSearchAgent(rng=random.Random(args.seed + 1), game=game)
     opponent = RuleBasedAgent(rng=random.Random(args.seed + 2))
-    seat_names = {SEARCH_SEAT: "bayes_search (you)", 1 - SEARCH_SEAT: "rule_based (opponent)"}
+    seat_names = {
+        SEARCH_SEAT: "bayes_search (you)",
+        1 - SEARCH_SEAT: "rule_based (opponent)",
+    }
     agents = [None, None]
     agents[SEARCH_SEAT] = search_agent
     agents[1 - SEARCH_SEAT] = opponent
@@ -59,13 +62,21 @@ def main():
             describe_state(state, seat_names)
 
             if player == SEARCH_SEAT:
-                model = infer_belief(state, SEARCH_SEAT, params=DEFAULT_PARAMS, game=game)
+                model = infer_belief(
+                    state, SEARCH_SEAT, params=DEFAULT_PARAMS, game=game
+                )
                 print(
                     "    belief over opponent card: "
-                    + ", ".join(f"{rank_name(c)}={p:.2f}" for c, p in sorted(model.belief.items()))
+                    + ", ".join(
+                        f"{rank_name(c)}={p:.2f}"
+                        for c, p in sorted(model.belief.items())
+                    )
                 )
                 action = search_agent.act(state, legal)
-                values_str = ", ".join(f"{ActionType(a).name}={v:+.2f}" for a, v in search_agent.last_action_values.items())
+                values_str = ", ".join(
+                    f"{ActionType(a).name}={v:+.2f}"
+                    for a, v in search_agent.last_action_values.items()
+                )
                 print(f"    search EVs: {values_str}")
                 print(f"    -> bayes_search chooses {ActionType(action).name}")
             else:
@@ -87,7 +98,9 @@ def main():
                 f"opponent had {rank_name(state.private[1 - SEARCH_SEAT])}, "
                 f"public was {rank_name(state.public)}"
             )
-        print(f"  Payoffs: bayes_search {payoffs[SEARCH_SEAT]:+.1f}, opponent {payoffs[1 - SEARCH_SEAT]:+.1f}")
+        print(
+            f"  Payoffs: bayes_search {payoffs[SEARCH_SEAT]:+.1f}, opponent {payoffs[1 - SEARCH_SEAT]:+.1f}"
+        )
 
 
 if __name__ == "__main__":
