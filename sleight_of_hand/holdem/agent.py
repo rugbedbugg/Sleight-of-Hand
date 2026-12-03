@@ -14,6 +14,7 @@ from sleight_of_hand.holdem.exploit import ExploitAdjustment, SafeExploitControl
 from sleight_of_hand.holdem.hands import hand_class
 from sleight_of_hand.holdem.memory import OpponentMemory
 from sleight_of_hand.holdem.opponent import OPEN, RESHOVE, ShoveModel
+from sleight_of_hand.holdem.opponent_model import OpponentModel
 from sleight_of_hand.holdem.postflop import RangeDiagnostics
 from sleight_of_hand.holdem.ranges import (
     DEFAULT_RANGE,
@@ -115,6 +116,7 @@ class HoldemAgent:
         adaptive_range_equity: bool = False,
         skip_first_bet_narrowing: bool = False,
         specialist_selector: bool = False,
+        opponent_model: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
@@ -128,6 +130,20 @@ class HoldemAgent:
             raise ValueError("skip_first_bet_narrowing must be a bool")
         if type(specialist_selector) is not bool:
             raise ValueError("specialist_selector must be a bool")
+        if type(opponent_model) is not bool:
+            raise ValueError("opponent_model must be a bool")
+        if opponent_model and any(
+            (
+                safe_exploit,
+                range_equity,
+                adaptive_range_equity,
+                skip_first_bet_narrowing,
+                specialist_selector,
+            )
+        ):
+            raise ValueError(
+                "opponent_model cannot be combined with other adaptation flags"
+            )
         if adaptive_range_equity and not range_equity:
             raise ValueError("adaptive_range_equity requires range_equity")
         if skip_first_bet_narrowing and (not range_equity or adaptive_range_equity):
@@ -182,6 +198,10 @@ class HoldemAgent:
         self.adaptive_range_equity = adaptive_range_equity
         self.range_diagnostics = RangeDiagnostics() if adaptive_range_equity else None
         self.specialist_selector = SpecialistSelector() if specialist_selector else None
+        self.opponent_model = opponent_model
+        self.opponent_model_state = (
+            OpponentModel(base_preflop=preflop_config) if opponent_model else None
+        )
 
     def shove_estimate(self, context: preflop.PreflopContext) -> dict | None:
         """Adaptive shove-range estimate for a shove decision, else None."""
@@ -235,7 +255,12 @@ class HoldemAgent:
             if exploit
             else None
         )
-        probs = preflop.action_distribution(context, label, self.preflop_config, width)
+        active_preflop = (
+            self.opponent_model_state.strategy(self.opponent_memory).preflop_config
+            if self.opponent_model_state is not None
+            else self.preflop_config
+        )
+        probs = preflop.action_distribution(context, label, active_preflop, width)
         choices = [a for a, p in probs.items() if p > 0]
         choice = self.rng.choices(choices, weights=[probs[a] for a in choices])[0]
         action = self.legal_preflop_decision(state, context, choice)
@@ -346,6 +371,16 @@ class HoldemAgent:
     ) -> Decision:
         params, use_range = self.params, self.range_equity
         selected = None
+        if self.opponent_model_state is not None:
+            adapted = self.opponent_model_state.strategy(self.opponent_memory)
+            params, use_range = adapted.params, True
+            if (
+                self.range_estimator.preflop_config != adapted.preflop_config
+                or self.range_estimator.config != adapted.range_config
+            ):
+                self.range_estimator = RangeEstimator(
+                    adapted.preflop_config, adapted.range_config
+                )
         if self.specialist_selector is not None:
             memory = self.opponent_memory
             eligible = (

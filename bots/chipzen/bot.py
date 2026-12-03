@@ -79,6 +79,7 @@ class SleightOfHandBot(HoldemAgent, Bot):
         adaptive_range_equity: bool = False,
         skip_first_bet_narrowing: bool = False,
         specialist_selector: bool = False,
+        opponent_model: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
@@ -100,6 +101,7 @@ class SleightOfHandBot(HoldemAgent, Bot):
             adaptive_range_equity=adaptive_range_equity,
             skip_first_bet_narrowing=skip_first_bet_narrowing,
             specialist_selector=specialist_selector,
+            opponent_model=opponent_model,
         )
         self._seat: int | None = None
         self._accounting_observer = accounting_observer.from_environment()
@@ -176,6 +178,11 @@ class SleightOfHandBot(HoldemAgent, Bot):
                 self.opponent_memory.notify(event, message, self._seat)
             except Exception:  # noqa: BLE001 - fail-open optional memory
                 self.opponent_memory = None
+        if self.opponent_model_state is not None:
+            try:
+                self.opponent_model_state.notify(event, message, self._seat)
+            except Exception:  # noqa: BLE001 - fail-open optional opponent model
+                self.opponent_model_state = None
         if self.specialist_selector is not None:
             self._specialist_event(event, message, key, processed)
 
@@ -319,6 +326,7 @@ def main() -> None:
         seed=int(seed_text) if seed_text is not None else None,
         samples=int(os.environ.get("SLEIGHT_EQUITY_SAMPLES", "128")),
         trace_preflop=os.environ.get("SLEIGHT_TRACE_PREFLOP") == "1",
+        opponent_model=os.environ.get("SLEIGHT_OPPONENT_MODEL") == "1",
     )
     asyncio.run(
         run_bot(

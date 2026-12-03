@@ -124,6 +124,7 @@ def build_soh(policy_config: dict, seed: int, observer: bool = False):
                 "skip_first_bet_narrowing", False
             ),
             specialist_selector=policy_config.get("specialist_selector", False),
+            opponent_model=policy_config.get("opponent_model", False),
         )
     if not policy_config.get("opponent_memory", True):
         bot.opponent_memory = None  # the adapter's supported "no memory" state

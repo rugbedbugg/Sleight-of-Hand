@@ -37,6 +37,7 @@ POLICY_KEYS = frozenset(
         "adaptive_range_equity",
         "skip_first_bet_narrowing",
         "specialist_selector",
+        "opponent_model",
     }
 )
 PARAM_NAMES = frozenset(
@@ -131,6 +132,21 @@ def _policy(config: dict) -> dict:
         raise ValueError("invalid skip_first_bet_narrowing")
     if type(config.get("specialist_selector", False)) is not bool:
         raise ValueError("invalid specialist_selector")
+    if type(config.get("opponent_model", False)) is not bool:
+        raise ValueError("invalid opponent_model")
+    if config.get("opponent_model", False) and any(
+        config.get(flag, False)
+        for flag in (
+            "safe_exploit",
+            "range_equity",
+            "adaptive_range_equity",
+            "skip_first_bet_narrowing",
+            "specialist_selector",
+        )
+    ):
+        raise ValueError(
+            "opponent_model cannot be combined with other adaptation flags"
+        )
     if config.get("adaptive_range_equity", False) and (
         not config.get("range_equity", False) or not config.get("opponent_memory", True)
     ):
