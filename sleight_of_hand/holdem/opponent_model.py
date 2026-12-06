@@ -312,6 +312,7 @@ def compute_strategy(
         bet_top=bet_top,
         raise_top=raise_top,
         bluff_floor=bluff_floor,
+        barrel_floor_boost=0.18,
     )
 
     # 3. Postflop five-parameter policy adaptation
@@ -352,6 +353,39 @@ def compute_strategy(
         params=params,
         posteriors=posteriors,
     )
+
+
+def is_oop_flop_donk(state: object) -> bool:
+    """Return True when hero acts first on the flop after calling a villain preflop raise."""
+    try:
+        if state.phase != "flop" or state.to_call != 0:
+            return False
+        if "check" not in state.valid_actions:
+            return False
+        history = state.action_history
+        if any(e.get("phase") == "flop" for e in history):
+            return False
+        hero = int(state.your_seat)
+        last_raiser = None
+        for entry in history:
+            if entry.get("phase", "preflop") != "preflop":
+                continue
+            if entry.get("action") in {"raise", "bet", "all_in"}:
+                last_raiser = int(entry["seat"])
+        return last_raiser is not None and last_raiser != hero
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+
+
+def adjust_postflop_params(state: object, params: PolicyParams) -> PolicyParams:
+    """Restrain out-of-position flop donk leads into the preflop aggressor."""
+    if not is_oop_flop_donk(state):
+        return params
+    return replace(
+        params,
+        value_bet_threshold=min(0.78, params.value_bet_threshold + 0.18),
+        bluff_freq=params.bluff_freq * 0.25,
+    ).clipped()
 
 
 class OpponentModel:

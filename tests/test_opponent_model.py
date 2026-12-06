@@ -18,10 +18,14 @@ from sleight_of_hand.holdem.opponent_model import (
     BetaPosterior,
     OpponentModel,
     TendencyPrior,
+    adjust_postflop_params,
     compute_strategy,
     extract_postflop_actions,
+    is_oop_flop_donk,
 )
 from sleight_of_hand.holdem.profiles import Counts
+from sleight_of_hand.holdem.ranges import RangeConfig, diagnose_range
+from sleight_of_hand.policy.heuristic import PolicyParams
 
 LOCAL_CONFIG = {
     "small_blind": 50,
@@ -293,3 +297,158 @@ def test_holdem_agent_flag_validation_and_bot_integration():
     )
     decision = bot.decide(gs)
     assert decision.action in legal["valid_actions"]
+
+
+def test_oop_flop_donk_restraint_only_triggers_for_preflop_caller():
+    base = PolicyParams(0.52, 0.34, 0.12, 0.85, 16.0)
+    donk_state = GameState.from_turn_request(
+        {
+            "type": "turn_request",
+            "match_id": "m1",
+            "round_id": "r1",
+            "request_id": "r1-a4",
+            "seat": 1,
+            "valid_actions": ["check", "raise"],
+            "state": {
+                "hand_number": 1,
+                "phase": "flop",
+                "board": ["Ah", "7d", "2c"],
+                "your_hole_cards": ["Kd", "7s"],
+                "pot": 500,
+                "your_stack": 9750,
+                "opponent_stacks": [9750],
+                "your_seat": 1,
+                "dealer_seat": 0,
+                "to_call": 0,
+                "min_raise": 100,
+                "max_raise": 9750,
+                "action_history": [
+                    {
+                        "seat": 0,
+                        "action": "post_small_blind",
+                        "amount": 50,
+                        "phase": "preflop",
+                    },
+                    {
+                        "seat": 1,
+                        "action": "post_big_blind",
+                        "amount": 100,
+                        "phase": "preflop",
+                    },
+                    {"seat": 0, "action": "raise", "amount": 250, "phase": "preflop"},
+                    {"seat": 1, "action": "call", "amount": 150, "phase": "preflop"},
+                ],
+            },
+        },
+        your_seat=1,
+        dealer_seat=0,
+    )
+    assert is_oop_flop_donk(donk_state) is True
+    restrained = adjust_postflop_params(donk_state, base)
+    assert restrained.value_bet_threshold == pytest.approx(0.70)
+    assert restrained.bluff_freq == pytest.approx(0.03)
+
+    # Not a donk when hero was the preflop aggressor
+    aggressor_state = GameState.from_turn_request(
+        {
+            "type": "turn_request",
+            "match_id": "m1",
+            "round_id": "r2",
+            "request_id": "r2-a5",
+            "seat": 1,
+            "valid_actions": ["check", "raise"],
+            "state": {
+                "hand_number": 2,
+                "phase": "flop",
+                "board": ["Ah", "7d", "2c"],
+                "your_hole_cards": ["Kd", "7s"],
+                "pot": 1500,
+                "your_stack": 9250,
+                "opponent_stacks": [9250],
+                "your_seat": 1,
+                "dealer_seat": 0,
+                "to_call": 0,
+                "min_raise": 100,
+                "max_raise": 9250,
+                "action_history": [
+                    {
+                        "seat": 0,
+                        "action": "post_small_blind",
+                        "amount": 50,
+                        "phase": "preflop",
+                    },
+                    {
+                        "seat": 1,
+                        "action": "post_big_blind",
+                        "amount": 100,
+                        "phase": "preflop",
+                    },
+                    {"seat": 0, "action": "raise", "amount": 250, "phase": "preflop"},
+                    {"seat": 1, "action": "raise", "amount": 750, "phase": "preflop"},
+                    {"seat": 0, "action": "call", "amount": 500, "phase": "preflop"},
+                ],
+            },
+        },
+        your_seat=1,
+        dealer_seat=0,
+    )
+    assert is_oop_flop_donk(aggressor_state) is False
+    assert adjust_postflop_params(aggressor_state, base) == base
+
+
+def test_barrel_floor_boost_softens_second_barrel_narrowing():
+    turn_state = GameState.from_turn_request(
+        {
+            "type": "turn_request",
+            "match_id": "m1",
+            "round_id": "r1",
+            "request_id": "r1-a8",
+            "seat": 1,
+            "valid_actions": ["fold", "call", "raise"],
+            "state": {
+                "hand_number": 1,
+                "phase": "turn",
+                "board": ["Ah", "9d", "4c", "2s"],
+                "your_hole_cards": ["Kh", "9s"],
+                "pot": 1700,
+                "your_stack": 8500,
+                "opponent_stacks": [7900],
+                "your_seat": 1,
+                "dealer_seat": 0,
+                "to_call": 600,
+                "min_raise": 1200,
+                "max_raise": 8500,
+                "action_history": [
+                    {
+                        "seat": 0,
+                        "action": "post_small_blind",
+                        "amount": 50,
+                        "phase": "preflop",
+                    },
+                    {
+                        "seat": 1,
+                        "action": "post_big_blind",
+                        "amount": 100,
+                        "phase": "preflop",
+                    },
+                    {"seat": 0, "action": "raise", "amount": 250, "phase": "preflop"},
+                    {"seat": 1, "action": "call", "amount": 150, "phase": "preflop"},
+                    {"seat": 1, "action": "check", "amount": 0, "phase": "flop"},
+                    {"seat": 0, "action": "raise", "amount": 300, "phase": "flop"},
+                    {"seat": 1, "action": "call", "amount": 300, "phase": "flop"},
+                    {"seat": 1, "action": "check", "amount": 0, "phase": "turn"},
+                    {"seat": 0, "action": "raise", "amount": 600, "phase": "turn"},
+                ],
+            },
+        },
+        your_seat=1,
+        dealer_seat=0,
+    )
+    strict, _ = diagnose_range(turn_state, config=RangeConfig(barrel_floor_boost=0.0))
+    boosted, _ = diagnose_range(turn_state, config=RangeConfig(barrel_floor_boost=0.18))
+    assert strict is not None and boosted is not None
+    # Boosted second barrel keeps strictly more mass on weaker bluff combos
+    assert min(boosted.weights) > min(strict.weights)
+    assert len(boosted.tempered) == 1
+    assert boosted.tempered[0][0] == "turn"
+    assert boosted.tempered[0][1] == pytest.approx(0.33)

@@ -47,6 +47,7 @@ class RangeConfig:
     raise_top: float = 30.0
     bluff_floor: float = 0.15
     skip_first_bet_narrowing: bool = False
+    barrel_floor_boost: float = 0.0
 
     def __post_init__(self):
         if type(self.skip_first_bet_narrowing) is not bool:
@@ -56,6 +57,8 @@ class RangeConfig:
                 raise ValueError("kept shares must be in (0, 100]")
         if not 0.0 < self.bluff_floor <= 1.0:
             raise ValueError("bluff_floor must be in (0, 1]")
+        if not 0.0 <= self.barrel_floor_boost <= 1.0:
+            raise ValueError("barrel_floor_boost must be in [0, 1]")
 
 
 DEFAULT_RANGE = RangeConfig()
@@ -222,12 +225,14 @@ def diagnose_range(
     combos, weights = _preflop_weights(width, set(hole + board))
     floors = {(street, kind): value for street, kind, value in overrides}
     tempered = []
-    for street, kind in aggression:
+    for street_index, (street, kind) in enumerate(aggression):
         if kind == BET and config.skip_first_bet_narrowing:
             continue
         keep = config.raise_top if kind == RAISE else config.bet_top
         board_then = board[: STREETS[street]]
         floor = config.bluff_floor
+        if street_index > 0 and kind == BET and config.barrel_floor_boost > 0.0:
+            floor = min(0.95, floor + config.barrel_floor_boost)
         if len({card // 4 for card in board_then}) == len(board_then):
             floor = floors.get((street, kind), floor)
         if floor > config.bluff_floor:

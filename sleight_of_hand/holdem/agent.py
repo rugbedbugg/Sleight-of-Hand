@@ -14,7 +14,7 @@ from sleight_of_hand.holdem.exploit import ExploitAdjustment, SafeExploitControl
 from sleight_of_hand.holdem.hands import hand_class
 from sleight_of_hand.holdem.memory import OpponentMemory
 from sleight_of_hand.holdem.opponent import OPEN, RESHOVE, ShoveModel
-from sleight_of_hand.holdem.opponent_model import OpponentModel
+from sleight_of_hand.holdem.opponent_model import OpponentModel, adjust_postflop_params
 from sleight_of_hand.holdem.postflop import RangeDiagnostics
 from sleight_of_hand.holdem.ranges import (
     DEFAULT_RANGE,
@@ -373,7 +373,8 @@ class HoldemAgent:
         selected = None
         if self.opponent_model_state is not None:
             adapted = self.opponent_model_state.strategy(self.opponent_memory)
-            params, use_range = adapted.params, True
+            params = adjust_postflop_params(state, adapted.params)
+            use_range = True
             if (
                 self.range_estimator.preflop_config != adapted.preflop_config
                 or self.range_estimator.config != adapted.range_config
