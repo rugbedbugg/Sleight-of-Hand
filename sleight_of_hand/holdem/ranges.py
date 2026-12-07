@@ -48,17 +48,21 @@ class RangeConfig:
     bluff_floor: float = 0.15
     skip_first_bet_narrowing: bool = False
     barrel_floor_boost: float = 0.0
+    call_top: float = 100.0
+    call_floor: float = 0.25
 
     def __post_init__(self):
         if type(self.skip_first_bet_narrowing) is not bool:
             raise ValueError("skip_first_bet_narrowing must be a bool")
-        for value in (self.bet_top, self.raise_top):
+        for value in (self.bet_top, self.raise_top, self.call_top):
             if not 0.0 < value <= 100.0:
                 raise ValueError("kept shares must be in (0, 100]")
         if not 0.0 < self.bluff_floor <= 1.0:
             raise ValueError("bluff_floor must be in (0, 1]")
         if not 0.0 <= self.barrel_floor_boost <= 1.0:
             raise ValueError("barrel_floor_boost must be in [0, 1]")
+        if not 0.0 < self.call_floor <= 1.0:
+            raise ValueError("call_floor must be in (0, 1]")
 
 
 DEFAULT_RANGE = RangeConfig()
@@ -151,6 +155,26 @@ def street_aggression(history: list[dict], villain: int) -> tuple[tuple[str, str
     return tuple((street, found[street]) for street in STREETS if street in found)
 
 
+def street_calls(history: list[dict], villain: int) -> frozenset[str]:
+    """Postflop streets where the villain called a hero bet without betting or raising."""
+    hero_bet: set[str] = set()
+    villain_called: set[str] = set()
+    villain_aggr: set[str] = set()
+    for entry in history:
+        street = entry.get("phase", "preflop")
+        if street not in STREETS:
+            continue
+        seat, action = int(entry["seat"]), entry["action"]
+        if action in AGGRESSIVE:
+            if seat == villain:
+                villain_aggr.add(street)
+            else:
+                hero_bet.add(street)
+        elif action == "call" and seat == villain and street in hero_bet:
+            villain_called.add(street)
+    return frozenset(villain_called - villain_aggr)
+
+
 def _preflop_weights(width: float, dead: set[int]):
     combos, weights = [], []
     for label in CLASSES:
@@ -219,25 +243,41 @@ def diagnose_range(
         (villain,) = seats - {hero}
         width = preflop_width(state.action_history, villain, preflop_config)
         aggression = street_aggression(state.action_history, villain)
+        called_streets = (
+            street_calls(state.action_history, villain)
+            if config.call_top < 100.0
+            else frozenset()
+        )
     except (KeyError, TypeError, ValueError, AttributeError):
         return None, "unreadable_history"
 
     combos, weights = _preflop_weights(width, set(hole + board))
     floors = {(street, kind): value for street, kind, value in overrides}
     tempered = []
-    for street_index, (street, kind) in enumerate(aggression):
-        if kind == BET and config.skip_first_bet_narrowing:
-            continue
-        keep = config.raise_top if kind == RAISE else config.bet_top
-        board_then = board[: STREETS[street]]
-        floor = config.bluff_floor
-        if street_index > 0 and kind == BET and config.barrel_floor_boost > 0.0:
-            floor = min(0.95, floor + config.barrel_floor_boost)
-        if len({card // 4 for card in board_then}) == len(board_then):
-            floor = floors.get((street, kind), floor)
-        if floor > config.bluff_floor:
-            tempered.append((street, floor))
-        weights = narrow(combos, weights, board_then, keep, floor)
+    aggr_by_street = dict(aggression)
+    aggr_index = 0
+    for street in STREETS:
+        if street in aggr_by_street:
+            kind = aggr_by_street[street]
+            street_index = aggr_index
+            aggr_index += 1
+            if kind == BET and config.skip_first_bet_narrowing:
+                continue
+            keep = config.raise_top if kind == RAISE else config.bet_top
+            board_then = board[: STREETS[street]]
+            floor = config.bluff_floor
+            if street_index > 0 and kind == BET and config.barrel_floor_boost > 0.0:
+                floor = min(0.95, floor + config.barrel_floor_boost)
+            if len({card // 4 for card in board_then}) == len(board_then):
+                floor = floors.get((street, kind), floor)
+            if floor > config.bluff_floor:
+                tempered.append((street, floor))
+            weights = narrow(combos, weights, board_then, keep, floor)
+        elif street in called_streets:
+            board_then = board[: STREETS[street]]
+            weights = narrow(
+                combos, weights, board_then, config.call_top, config.call_floor
+            )
     if not combos or sum(weights) <= 0.0:
         return None, "empty_range"
     return (

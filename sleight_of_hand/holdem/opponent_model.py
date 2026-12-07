@@ -308,11 +308,15 @@ def compute_strategy(
         0.08,
         0.92,
     )
+    call_top = _clamp(100.0 * pf_call + 34.0, 60.0, 95.0)
+    call_floor = _clamp(0.32 + 0.30 * max(0.0, pf_call - 0.46), 0.25, 0.60)
     range_cfg = RangeConfig(
         bet_top=bet_top,
         raise_top=raise_top,
         bluff_floor=bluff_floor,
         barrel_floor_boost=0.18,
+        call_top=call_top,
+        call_floor=call_floor,
     )
 
     # 3. Postflop five-parameter policy adaptation
@@ -355,20 +359,53 @@ def compute_strategy(
     )
 
 
-def is_oop_flop_donk(state: object) -> bool:
-    """Return True when hero acts first on the flop after calling a villain preflop raise."""
+_PREV_STREET = {"flop": "preflop", "turn": "flop", "river": "turn"}
+_POSTFLOP_VALUE_FRAC = {"flop": 0.55, "turn": 0.68, "river": 0.75}
+_POSTFLOP_BLUFF_FRAC = {"flop": 0.45, "turn": 0.52, "river": 0.55}
+
+
+def postflop_raise_amount(state: object, strength: float, params: PolicyParams) -> int:
+    """Street- and strength-aware NLH postflop bet/raise-to target.
+
+    Opening bets target a standard fraction of the pot scaled by opponent-model
+    aggression instead of adding ``min_raise`` on top of a pot-sized bet.
+    Raises add a controlled share of the pot-after-call above ``min_raise`` so
+    raises land near 3x-4.5x instead of 5x+ or automatic shoves.
+    """
+    upper = state.max_raise
+    lower = min(state.min_raise, upper)
+    if state.to_call <= 0:
+        if strength >= params.value_bet_threshold:
+            base = _POSTFLOP_VALUE_FRAC.get(state.phase, 0.68)
+            if strength >= 0.85:
+                base += 0.10
+            frac = min(0.95, base * (0.85 + 0.30 * params.aggression))
+        else:
+            frac = _POSTFLOP_BLUFF_FRAC.get(state.phase, 0.50)
+        target = round(state.pot * frac)
+        return max(lower, min(upper, target))
+    pot_after_call = state.pot + min(state.to_call, state.your_stack)
+    extra_frac = 0.65 if strength >= 0.85 else 0.40
+    target = lower + round(pot_after_call * extra_frac)
+    return max(lower, min(upper, target))
+
+
+def is_oop_donk(state: object) -> bool:
+    """Return True when hero acts first on a postflop street into the prior-street aggressor."""
     try:
-        if state.phase != "flop" or state.to_call != 0:
+        phase = state.phase
+        if phase not in _PREV_STREET or state.to_call != 0:
             return False
         if "check" not in state.valid_actions:
             return False
         history = state.action_history
-        if any(e.get("phase") == "flop" for e in history):
+        if any(e.get("phase") == phase for e in history):
             return False
+        prev = _PREV_STREET[phase]
         hero = int(state.your_seat)
         last_raiser = None
         for entry in history:
-            if entry.get("phase", "preflop") != "preflop":
+            if entry.get("phase", "preflop") != prev:
                 continue
             if entry.get("action") in {"raise", "bet", "all_in"}:
                 last_raiser = int(entry["seat"])
@@ -377,15 +414,45 @@ def is_oop_flop_donk(state: object) -> bool:
         return False
 
 
+def is_oop_flop_donk(state: object) -> bool:
+    """Return True when hero acts first on the flop after calling a villain preflop raise."""
+    return getattr(state, "phase", None) == "flop" and is_oop_donk(state)
+
+
+def _current_street_raises(state: object) -> int:
+    """Count aggressive actions already taken on the current postflop street."""
+    try:
+        phase = state.phase
+        if phase not in _PREV_STREET:
+            return 0
+        return sum(
+            1
+            for entry in state.action_history
+            if entry.get("phase") == phase
+            and entry.get("action") in {"raise", "bet", "all_in"}
+        )
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return 0
+
+
 def adjust_postflop_params(state: object, params: PolicyParams) -> PolicyParams:
-    """Restrain out-of-position flop donk leads into the preflop aggressor."""
-    if not is_oop_flop_donk(state):
-        return params
-    return replace(
-        params,
-        value_bet_threshold=min(0.78, params.value_bet_threshold + 0.18),
-        bluff_freq=params.bluff_freq * 0.25,
-    ).clipped()
+    """Restrain OOP donk leads and require near-nutted equity to 3-bet postflop."""
+    if is_oop_donk(state):
+        return replace(
+            params,
+            value_bet_threshold=min(0.78, params.value_bet_threshold + 0.18),
+            bluff_freq=params.bluff_freq * 0.25,
+        ).clipped()
+    phase = getattr(state, "phase", None)
+    to_call = getattr(state, "to_call", 0)
+    if phase in _PREV_STREET and to_call > 0 and _current_street_raises(state) >= 2:
+        # Facing a raise on the current street: only 3-bet near-nutted hands
+        return replace(
+            params,
+            value_bet_threshold=max(0.84, params.value_bet_threshold + 0.24),
+            aggression=min(params.aggression, 0.70),
+        ).clipped()
+    return params
 
 
 class OpponentModel:

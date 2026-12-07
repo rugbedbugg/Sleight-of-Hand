@@ -14,7 +14,11 @@ from sleight_of_hand.holdem.exploit import ExploitAdjustment, SafeExploitControl
 from sleight_of_hand.holdem.hands import hand_class
 from sleight_of_hand.holdem.memory import OpponentMemory
 from sleight_of_hand.holdem.opponent import OPEN, RESHOVE, ShoveModel
-from sleight_of_hand.holdem.opponent_model import OpponentModel, adjust_postflop_params
+from sleight_of_hand.holdem.opponent_model import (
+    OpponentModel,
+    adjust_postflop_params,
+    postflop_raise_amount,
+)
 from sleight_of_hand.holdem.postflop import RangeDiagnostics
 from sleight_of_hand.holdem.ranges import (
     DEFAULT_RANGE,
@@ -474,6 +478,14 @@ class HoldemAgent:
                     return mapped[action]
             return next(iter(mapped.values()))
 
+        if (
+            self.opponent_model_state is not None
+            and "raise" in valid
+            and state.max_raise > 0
+        ):
+            mapped[ActionType.RAISE] = Decision(
+                "raise", postflop_raise_amount(state, strength, params)
+            )
         if self.specialist_selector is not None:
             self.specialist_selector.record_equity(
                 selected, "range" if villain is not None else "uniform"
