@@ -18,6 +18,7 @@ from sleight_of_hand.holdem.opponent_model import (
     BetaPosterior,
     OpponentModel,
     TendencyPrior,
+    adjust_deep_shove_width,
     adjust_postflop_params,
     compute_strategy,
     extract_postflop_actions,
@@ -645,8 +646,8 @@ def test_oop_donk_restraint_covers_turn_and_river_into_prior_aggressor():
     assert is_oop_donk(turn_donk) is True
     assert is_oop_flop_donk(turn_donk) is False
     restrained = adjust_postflop_params(turn_donk, base)
-    assert restrained.value_bet_threshold == pytest.approx(0.70)
-    assert restrained.bluff_freq == pytest.approx(0.03)
+    assert restrained.value_bet_threshold >= 0.86
+    assert restrained.bluff_freq == pytest.approx(0.0)
 
 
 def test_facing_postflop_raise_requires_near_nutted_equity_to_3bet():
@@ -682,5 +683,162 @@ def test_facing_postflop_raise_requires_near_nutted_equity_to_3bet():
         dealer_seat=1,
     )
     adjusted = adjust_postflop_params(facing_raise, base)
-    assert adjusted.value_bet_threshold >= 0.84
-    assert adjusted.aggression <= 0.70
+    assert adjusted.value_bet_threshold >= 0.86
+    assert adjusted.aggression <= 0.65
+    assert adjusted.call_threshold > base.call_threshold
+
+
+def test_facing_single_postflop_bet_restrains_raise_without_tightening_call():
+    base = PolicyParams(0.52, 0.34, 0.12, 0.85, 16.0)
+    flop_bet = GameState.from_turn_request(
+        {
+            "type": "turn_request",
+            "match_id": "m1",
+            "round_id": "r1",
+            "request_id": "r1-a5",
+            "seat": 1,
+            "valid_actions": ["fold", "call", "raise"],
+            "state": {
+                "hand_number": 30,
+                "phase": "flop",
+                "board": ["2h", "Kc", "Qd"],
+                "your_hole_cards": ["6c", "Qc"],
+                "pot": 1335,
+                "your_stack": 8900,
+                "opponent_stacks": [8315],
+                "your_seat": 1,
+                "dealer_seat": 1,
+                "to_call": 585,
+                "min_raise": 1170,
+                "max_raise": 8900,
+                "action_history": [
+                    {"seat": 0, "action": "raise", "amount": 585, "phase": "flop"},
+                ],
+            },
+        },
+        your_seat=1,
+        dealer_seat=1,
+    )
+    adjusted = adjust_postflop_params(flop_bet, base)
+    assert adjusted.value_bet_threshold >= 0.74
+    assert adjusted.call_threshold == pytest.approx(base.call_threshold)
+
+    river_bet = GameState.from_turn_request(
+        {
+            "type": "turn_request",
+            "match_id": "m1",
+            "round_id": "r1",
+            "request_id": "r1-a9",
+            "seat": 1,
+            "valid_actions": ["fold", "call", "raise"],
+            "state": {
+                "hand_number": 14,
+                "phase": "river",
+                "board": ["Kh", "Th", "2s", "Jh", "Ah"],
+                "your_hole_cards": ["Tc", "5h"],
+                "pot": 742,
+                "your_stack": 3200,
+                "opponent_stacks": [6000],
+                "your_seat": 1,
+                "dealer_seat": 1,
+                "to_call": 292,
+                "min_raise": 584,
+                "max_raise": 3200,
+                "action_history": [
+                    {"seat": 0, "action": "raise", "amount": 292, "phase": "river"},
+                ],
+            },
+        },
+        your_seat=1,
+        dealer_seat=1,
+    )
+    river_adj = adjust_postflop_params(river_bet, base)
+    assert river_adj.value_bet_threshold >= 0.80
+    assert river_adj.call_threshold == pytest.approx(base.call_threshold)
+
+
+def test_raise_floor_tightens_villain_river_raise_range():
+    river_raise = GameState.from_turn_request(
+        {
+            "type": "turn_request",
+            "match_id": "m1",
+            "round_id": "r1",
+            "request_id": "r1-r9",
+            "seat": 0,
+            "valid_actions": ["fold", "call"],
+            "state": {
+                "hand_number": 15,
+                "phase": "river",
+                "board": ["6s", "4c", "Th", "2c", "4h"],
+                "your_hole_cards": ["9h", "Ts"],
+                "pot": 12000,
+                "your_stack": 5023,
+                "opponent_stacks": [0],
+                "your_seat": 0,
+                "dealer_seat": 1,
+                "to_call": 5023,
+                "min_raise": 0,
+                "max_raise": 0,
+                "action_history": [
+                    {
+                        "seat": 1,
+                        "action": "post_small_blind",
+                        "amount": 50,
+                        "phase": "preflop",
+                    },
+                    {
+                        "seat": 0,
+                        "action": "post_big_blind",
+                        "amount": 100,
+                        "phase": "preflop",
+                    },
+                    {"seat": 1, "action": "raise", "amount": 210, "phase": "preflop"},
+                    {"seat": 0, "action": "call", "amount": 110, "phase": "preflop"},
+                    {"seat": 0, "action": "raise", "amount": 318, "phase": "flop"},
+                    {"seat": 1, "action": "call", "amount": 318, "phase": "flop"},
+                    {"seat": 0, "action": "raise", "amount": 874, "phase": "turn"},
+                    {"seat": 1, "action": "call", "amount": 874, "phase": "turn"},
+                    {"seat": 0, "action": "raise", "amount": 2744, "phase": "river"},
+                    {"seat": 1, "action": "raise", "amount": 9329, "phase": "river"},
+                ],
+            },
+        },
+        your_seat=0,
+        dealer_seat=1,
+    )
+    loose, _ = diagnose_range(river_raise, config=RangeConfig(bluff_floor=0.40))
+    tight, _ = diagnose_range(
+        river_raise, config=RangeConfig(bluff_floor=0.40, raise_floor=0.10)
+    )
+    board = [str(c) for c in river_raise.board]
+    eq_loose = equity_vs_range(["9h", "Ts"], board, loose, random.Random(7), 200)
+    eq_tight = equity_vs_range(["9h", "Ts"], board, tight, random.Random(7), 200)
+    assert eq_tight < eq_loose
+
+
+def test_deep_reshove_width_caps_4bet_jam_unless_shove_maniac():
+    from types import SimpleNamespace
+
+    from sleight_of_hand.holdem.preflop import Facing
+
+    deep = SimpleNamespace(
+        facing=Facing.SHOVE, hero_acted=True, effective_stack_bb=65.8
+    )
+    assert (
+        adjust_deep_shove_width(deep, 15.0, {"shoves": 0, "adaptive_width": 15.0})
+        == 7.5
+    )
+    assert (
+        adjust_deep_shove_width(deep, 25.0, {"shoves": 4, "adaptive_width": 25.0})
+        == 25.0
+    )
+    mid = SimpleNamespace(facing=Facing.SHOVE, hero_acted=True, effective_stack_bb=42.0)
+    assert adjust_deep_shove_width(mid, 15.0, None) == 10.0
+    short = SimpleNamespace(
+        facing=Facing.SHOVE, hero_acted=True, effective_stack_bb=14.0
+    )
+    assert adjust_deep_shove_width(short, 28.0, None) == 28.0
+    open_shove = SimpleNamespace(
+        facing=Facing.SHOVE, hero_acted=False, effective_stack_bb=65.8
+    )
+    assert adjust_deep_shove_width(open_shove, 25.0, None) == 25.0

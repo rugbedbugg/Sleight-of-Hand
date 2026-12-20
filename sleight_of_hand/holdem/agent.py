@@ -16,6 +16,7 @@ from sleight_of_hand.holdem.memory import OpponentMemory
 from sleight_of_hand.holdem.opponent import OPEN, RESHOVE, ShoveModel
 from sleight_of_hand.holdem.opponent_model import (
     OpponentModel,
+    adjust_deep_shove_width,
     adjust_postflop_params,
     postflop_raise_amount,
 )
@@ -264,6 +265,8 @@ class HoldemAgent:
             if self.opponent_model_state is not None
             else self.preflop_config
         )
+        if self.opponent_model_state is not None:
+            width = adjust_deep_shove_width(context, width, shove)
         probs = preflop.action_distribution(context, label, active_preflop, width)
         choices = [a for a, p in probs.items() if p > 0]
         choice = self.rng.choices(choices, weights=[probs[a] for a in choices])[0]

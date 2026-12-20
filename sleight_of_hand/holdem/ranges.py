@@ -50,6 +50,7 @@ class RangeConfig:
     barrel_floor_boost: float = 0.0
     call_top: float = 100.0
     call_floor: float = 0.25
+    raise_floor: float | None = None
 
     def __post_init__(self):
         if type(self.skip_first_bet_narrowing) is not bool:
@@ -63,6 +64,8 @@ class RangeConfig:
             raise ValueError("barrel_floor_boost must be in [0, 1]")
         if not 0.0 < self.call_floor <= 1.0:
             raise ValueError("call_floor must be in (0, 1]")
+        if self.raise_floor is not None and not 0.0 < self.raise_floor <= 1.0:
+            raise ValueError("raise_floor must be in (0, 1]")
 
 
 DEFAULT_RANGE = RangeConfig()
@@ -265,7 +268,11 @@ def diagnose_range(
                 continue
             keep = config.raise_top if kind == RAISE else config.bet_top
             board_then = board[: STREETS[street]]
-            floor = config.bluff_floor
+            floor = (
+                config.raise_floor
+                if kind == RAISE and config.raise_floor is not None
+                else config.bluff_floor
+            )
             if street_index > 0 and kind == BET and config.barrel_floor_boost > 0.0:
                 floor = min(0.95, floor + config.barrel_floor_boost)
             if len({card // 4 for card in board_then}) == len(board_then):

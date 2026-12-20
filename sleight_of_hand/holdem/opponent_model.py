@@ -310,6 +310,7 @@ def compute_strategy(
     )
     call_top = _clamp(100.0 * pf_call + 34.0, 60.0, 95.0)
     call_floor = _clamp(0.32 + 0.30 * max(0.0, pf_call - 0.46), 0.25, 0.60)
+    raise_floor = _clamp(0.10 + 0.30 * excess_raise, 0.08, 0.45)
     range_cfg = RangeConfig(
         bet_top=bet_top,
         raise_top=raise_top,
@@ -317,6 +318,7 @@ def compute_strategy(
         barrel_floor_boost=0.18,
         call_top=call_top,
         call_floor=call_floor,
+        raise_floor=raise_floor,
     )
 
     # 3. Postflop five-parameter policy adaptation
@@ -435,9 +437,56 @@ def _current_street_raises(state: object) -> int:
         return 0
 
 
+def _prior_street_raised(state: object) -> bool:
+    """Return True when the prior postflop street saw a raise over a bet."""
+    try:
+        prev = _PREV_STREET.get(state.phase)
+        if prev not in _PREV_STREET:
+            return False
+        aggr = sum(
+            1
+            for entry in state.action_history
+            if entry.get("phase") == prev
+            and entry.get("action") in {"raise", "bet", "all_in"}
+        )
+        return aggr >= 2
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+
+
+def adjust_deep_shove_width(
+    context: object, width: float | None, shove: dict | None
+) -> float | None:
+    """Tighten assumed reshove range at deep stacks unless villain jams wide."""
+    try:
+        if getattr(context.facing, "value", None) != "shove":
+            return width
+        if not context.hero_acted:
+            return width
+        eff = float(context.effective_stack_bb)
+        if eff < 35.0:
+            return width
+        if (
+            shove is not None
+            and shove.get("shoves", 0) >= 3
+            and float(shove.get("adaptive_width", 0.0)) > 20.0
+        ):
+            return width
+        cap = 7.5 if eff >= 50.0 else 10.0
+        return cap if width is None else min(float(width), cap)
+    except (AttributeError, TypeError, ValueError):
+        return width
+
+
 def adjust_postflop_params(state: object, params: PolicyParams) -> PolicyParams:
-    """Restrain OOP donk leads and require near-nutted equity to 3-bet postflop."""
+    """Restrain OOP donks, single-bet raises and call-offs vs postflop raises."""
     if is_oop_donk(state):
+        if _prior_street_raised(state):
+            return replace(
+                params,
+                value_bet_threshold=max(0.86, params.value_bet_threshold + 0.30),
+                bluff_freq=0.0,
+            ).clipped()
         return replace(
             params,
             value_bet_threshold=min(0.78, params.value_bet_threshold + 0.18),
@@ -445,13 +494,26 @@ def adjust_postflop_params(state: object, params: PolicyParams) -> PolicyParams:
         ).clipped()
     phase = getattr(state, "phase", None)
     to_call = getattr(state, "to_call", 0)
-    if phase in _PREV_STREET and to_call > 0 and _current_street_raises(state) >= 2:
-        # Facing a raise on the current street: only 3-bet near-nutted hands
-        return replace(
-            params,
-            value_bet_threshold=max(0.84, params.value_bet_threshold + 0.24),
-            aggression=min(params.aggression, 0.70),
-        ).clipped()
+    if phase in _PREV_STREET and to_call > 0:
+        raises = _current_street_raises(state)
+        if raises >= 2:
+            call_boost = 0.10 if phase == "river" else 0.06 if phase == "turn" else 0.03
+            return replace(
+                params,
+                call_threshold=min(0.58, params.call_threshold + call_boost),
+                value_bet_threshold=max(0.86, params.value_bet_threshold + 0.26),
+                aggression=min(params.aggression, 0.65),
+            ).clipped()
+        if raises == 1:
+            raise_floor = 0.80 if phase == "river" else 0.74
+            raise_boost = 0.24 if phase == "river" else 0.20
+            return replace(
+                params,
+                value_bet_threshold=max(
+                    raise_floor, params.value_bet_threshold + raise_boost
+                ),
+                aggression=min(params.aggression, 0.78),
+            ).clipped()
     return params
 
 
