@@ -30,6 +30,19 @@ def pins(requirements):
     return {name.strip(): version.strip() for name, version in pairs}
 
 
+def chess_requirements():
+    lines = (
+        (ROOT / "bots" / "chipzen_chess" / "requirements.txt").read_text().splitlines()
+    )
+    return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
+
+
+def test_chess_requirements_equal_the_chipzen_chess_group():
+    group = PYPROJECT["dependency-groups"]["chipzen-chess"]
+    assert chess_requirements() == group
+    assert pins(group) == {"chipzen-bot": "0.10.0", "chess": "1.11.2"}
+
+
 def test_production_requirements_equal_the_chipzen_group():
     group = PYPROJECT["dependency-groups"]["chipzen"]
     assert production_requirements() == group
@@ -57,7 +70,10 @@ def test_no_second_requirements_manifest():
         for relative in (p.relative_to(ROOT) for p in ROOT.rglob("requirements*.txt"))
         if not any(part in skip or part.startswith(".") for part in relative.parts)
     )
-    assert manifests == ["bots/chipzen/requirements.txt"]
+    assert manifests == [
+        "bots/chipzen/requirements.txt",
+        "bots/chipzen_chess/requirements.txt",
+    ]
 
 
 def test_project_installs_the_research_console_script():

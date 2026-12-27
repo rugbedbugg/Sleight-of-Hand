@@ -1,0 +1,2 @@
+chipzen-bot==0.10.0
+chess==1.11.2

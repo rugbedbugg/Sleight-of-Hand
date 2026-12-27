@@ -16,6 +16,7 @@ research = "sleight_of_hand.experiments.cli:main"
 # Must equal bots/chipzen/requirements.txt, the uploaded runtime's own
 # install list (tests/test_dependencies.py enforces it).
 chipzen = ["chipzen-bot==0.4.0", "websockets==15.0.1"]
+chipzen-chess = ["chipzen-bot==0.10.0", "chess==1.11.2"]
 dev = ["pytest>=7.4", "ruff==0.16.3", { include-group = "chipzen" }]
 
 [tool.uv]
