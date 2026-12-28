@@ -28,6 +28,7 @@ from sleight_of_hand.holdem.ranges import (
     equity_vs_range,
 )
 from sleight_of_hand.holdem.specialist import SpecialistSelector
+from sleight_of_hand.holdem.v5.engine import EngineV5
 from sleight_of_hand.policy.actions import ActionType
 from sleight_of_hand.policy.heuristic import (
     DEFAULT_PARAMS,
@@ -122,6 +123,7 @@ class HoldemAgent:
         skip_first_bet_narrowing: bool = False,
         specialist_selector: bool = False,
         opponent_model: bool = False,
+        engine_v5: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
@@ -137,6 +139,8 @@ class HoldemAgent:
             raise ValueError("specialist_selector must be a bool")
         if type(opponent_model) is not bool:
             raise ValueError("opponent_model must be a bool")
+        if type(engine_v5) is not bool:
+            raise ValueError("engine_v5 must be a bool")
         if opponent_model and any(
             (
                 safe_exploit,
@@ -144,11 +148,23 @@ class HoldemAgent:
                 adaptive_range_equity,
                 skip_first_bet_narrowing,
                 specialist_selector,
+                engine_v5,
             )
         ):
             raise ValueError(
                 "opponent_model cannot be combined with other adaptation flags"
             )
+        if engine_v5 and any(
+            (
+                safe_exploit,
+                range_equity,
+                adaptive_range_equity,
+                skip_first_bet_narrowing,
+                specialist_selector,
+                opponent_model,
+            )
+        ):
+            raise ValueError("engine_v5 cannot be combined with other adaptation flags")
         if adaptive_range_equity and not range_equity:
             raise ValueError("adaptive_range_equity requires range_equity")
         if skip_first_bet_narrowing and (not range_equity or adaptive_range_equity):
@@ -207,6 +223,10 @@ class HoldemAgent:
         self.opponent_model_state = (
             OpponentModel(base_preflop=preflop_config) if opponent_model else None
         )
+        self.engine_v5 = engine_v5
+        self.engine_v5_state = (
+            EngineV5(samples=max(samples, 256)) if engine_v5 else None
+        )
 
     def shove_estimate(self, context: preflop.PreflopContext) -> dict | None:
         """Adaptive shove-range estimate for a shove decision, else None."""
@@ -250,6 +270,19 @@ class HoldemAgent:
         except ValueError:
             self._trace(state, context, "unreadable_hole_cards")
             return None
+        if self.engine_v5_state is not None:
+            shove = self.shove_estimate(context)
+            shove_w = (
+                shove["adaptive_width"]
+                if shove and shove.get("shoves", 0) >= 2
+                else None
+            )
+            action = self.engine_v5_state.decide_preflop(
+                state, self.rng, shove_width_override=shove_w
+            )
+            if action is not None:
+                self._trace(state, context, "ok", label, None, action, shove, None)
+                return action
         shove = self.shove_estimate(context)
         exploit = self.exploit_adjustment(context)
         # ShoveModel alone owns shove widths; SafeExploit never adjusts them.
@@ -430,6 +463,18 @@ class HoldemAgent:
         action = self.preflop_decision(state)
         if action is not None:
             return action
+
+        if self.engine_v5_state is not None and len(state.opponent_stacks) == 1:
+            try:
+                return self.engine_v5_state.decide_postflop(state, self.rng)
+            except (ValueError, IndexError, KeyError) as exc:
+                print(f"Hold'em v5 state unavailable: {exc}", file=sys.stderr)
+                for fallback in (ActionType.CALL, ActionType.FOLD):
+                    if fallback in mapped and (
+                        fallback == ActionType.FOLD or passive == "check"
+                    ):
+                        return mapped[fallback]
+                return next(iter(mapped.values()))
 
         villain = None
         if use_range:

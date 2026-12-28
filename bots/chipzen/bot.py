@@ -80,6 +80,7 @@ class SleightOfHandBot(HoldemAgent, Bot):
         skip_first_bet_narrowing: bool = False,
         specialist_selector: bool = False,
         opponent_model: bool = False,
+        engine_v5: bool = False,
     ) -> None:
         if not 1 <= samples <= 512:
             raise ValueError("samples must be between 1 and 512")
@@ -102,6 +103,7 @@ class SleightOfHandBot(HoldemAgent, Bot):
             skip_first_bet_narrowing=skip_first_bet_narrowing,
             specialist_selector=specialist_selector,
             opponent_model=opponent_model,
+            engine_v5=engine_v5,
         )
         self._seat: int | None = None
         self._accounting_observer = accounting_observer.from_environment()
@@ -183,6 +185,11 @@ class SleightOfHandBot(HoldemAgent, Bot):
                 self.opponent_model_state.notify(event, message, self._seat)
             except Exception:  # noqa: BLE001 - fail-open optional opponent model
                 self.opponent_model_state = None
+        if self.engine_v5_state is not None:
+            try:
+                self.engine_v5_state.notify(event, message, self._seat)
+            except Exception:  # noqa: BLE001 - fail-open optional v5 engine
+                self.engine_v5_state = None
         if self.specialist_selector is not None:
             self._specialist_event(event, message, key, processed)
 
@@ -321,12 +328,15 @@ def main() -> None:
         raise SystemExit(1)
     params = PolicyParams(**json.loads(os.environ.get("SLEIGHT_PARAMS", "{}")))
     seed_text = os.environ.get("SLEIGHT_SEED")
+    use_v5 = os.environ.get("SLEIGHT_ENGINE_V5") == "1"
     bot = SleightOfHandBot(
         params=params,
         seed=int(seed_text) if seed_text is not None else None,
         samples=int(os.environ.get("SLEIGHT_EQUITY_SAMPLES", "128")),
         trace_preflop=os.environ.get("SLEIGHT_TRACE_PREFLOP") == "1",
-        opponent_model=os.environ.get("SLEIGHT_OPPONENT_MODEL") == "1",
+        opponent_model=(not use_v5)
+        and (os.environ.get("SLEIGHT_OPPONENT_MODEL") == "1"),
+        engine_v5=use_v5,
     )
     asyncio.run(
         run_bot(
