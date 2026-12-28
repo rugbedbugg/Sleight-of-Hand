@@ -58,9 +58,12 @@ def test_dev_group_contains_the_chipzen_group_and_pinned_ruff():
 
 def test_lock_resolves_the_exact_pins_for_every_supported_python():
     assert LOCK["requires-python"] == PYPROJECT["project"]["requires-python"]
-    exact = pins(PYPROJECT["dependency-groups"]["chipzen"]) | {"ruff": "0.16.3"}
-    for name, version in exact.items():
-        assert LOCKED[name] == {version}, name
+    expected: dict[str, set[str]] = {"ruff": {"0.16.3"}}
+    for group_name in ("chipzen", "chipzen-chess"):
+        for name, version in pins(PYPROJECT["dependency-groups"][group_name]).items():
+            expected.setdefault(name, set()).add(version)
+    for name, versions in expected.items():
+        assert LOCKED[name] == versions, name
 
 
 def test_no_second_requirements_manifest():

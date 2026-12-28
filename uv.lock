@@ -6,17 +6,52 @@ resolution-markers = [
     "python_full_version == '3.11.*'",
     "python_full_version < '3.11'",
 ]
+conflicts = [[
+    { package = "sleight-of-hand", group = "chipzen" },
+    { package = "sleight-of-hand", group = "chipzen-chess" },
+], [
+    { package = "sleight-of-hand", group = "chipzen-chess" },
+    { package = "sleight-of-hand", group = "dev" },
+]]
+
+[[package]]
+name = "chess"
+version = "1.11.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/93/09/7d04d7581ae3bb8b598017941781bceb7959dd1b13e3ebf7b6a2cd843bc9/chess-1.11.2.tar.gz", hash = "sha256:a8b43e5678fdb3000695bdaa573117ad683761e5ca38e591c4826eba6d25bb39", size = 6131385, upload-time = "2025-02-25T19:10:27.328Z" }
 
 [[package]]
 name = "chipzen-bot"
 version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.12'",
+    "python_full_version == '3.11.*'",
+    "python_full_version < '3.11'",
+]
 dependencies = [
     { name = "websockets" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/1a/c1/32f186410245a05bd7d8f66865972d2b5fc03caabe33567200c5c21a6e45/chipzen_bot-0.4.0.tar.gz", hash = "sha256:2caeb70aa4ac8d495838cf524e0736b68ec571dfd0902586fee16a0f0b72a8e3", size = 140091, upload-time = "2026-09-03T14:33:11.174Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/18/21/b2bb84b8eeadba1ba54948ca284c214280e9eb126d53e85b28afea34607f/chipzen_bot-0.4.0-py3-none-any.whl", hash = "sha256:a4f5f57ebb66242a878df94a93fab3d8102a23a9d0ad50288252ca1382de4847", size = 72800, upload-time = "2026-09-03T14:33:09.691Z" },
+]
+
+[[package]]
+name = "chipzen-bot"
+version = "0.10.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.12'",
+    "python_full_version == '3.11.*'",
+    "python_full_version < '3.11'",
+]
+dependencies = [
+    { name = "websockets" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/79/13/ea7e82cdce17db2e0bfe6d2f7237c99419eea3e4d302f7490eb4fe2e8b56/chipzen_bot-0.10.0.tar.gz", hash = "sha256:6f0c2a6e8bdd82730cbf6e4ab59380227571b3a6f4bac9eaae87f9bd2d0a1a4e", size = 460598, upload-time = "2026-12-24T06:36:26.872Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8f/8f/7c6cdcc88f58a61097674a0a3ebd8c2e3514cc6a218af2e7a036b0a554a6/chipzen_bot-0.10.0-py3-none-any.whl", hash = "sha256:ce8c2d2b0b0ee89cee445ca097b1fdef8d14ba203af2876a4aafac9e092cbb82", size = 256600, upload-time = "2026-12-24T06:36:25.395Z" },
 ]
 
 [[package]]
@@ -280,7 +315,7 @@ name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions" },
+    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371, upload-time = "2025-11-21T23:01:54.787Z" }
 wheels = [
@@ -1173,11 +1208,15 @@ dependencies = [
 
 [package.dev-dependencies]
 chipzen = [
-    { name = "chipzen-bot" },
+    { name = "chipzen-bot", version = "0.4.0", source = { registry = "https://pypi.org/simple" } },
     { name = "websockets" },
 ]
+chipzen-chess = [
+    { name = "chess" },
+    { name = "chipzen-bot", version = "0.10.0", source = { registry = "https://pypi.org/simple" } },
+]
 dev = [
-    { name = "chipzen-bot" },
+    { name = "chipzen-bot", version = "0.4.0", source = { registry = "https://pypi.org/simple" } },
     { name = "pytest" },
     { name = "ruff" },
     { name = "websockets" },
@@ -1193,6 +1232,10 @@ requires-dist = [
 chipzen = [
     { name = "chipzen-bot", specifier = "==0.4.0" },
     { name = "websockets", specifier = "==15.0.1" },
+]
+chipzen-chess = [
+    { name = "chess", specifier = "==1.11.2" },
+    { name = "chipzen-bot", specifier = "==0.10.0" },
 ]
 dev = [
     { name = "chipzen-bot", specifier = "==0.4.0" },

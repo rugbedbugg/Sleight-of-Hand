@@ -24,6 +24,12 @@ dev = ["pytest>=7.4", "ruff==0.16.3", { include-group = "chipzen" }]
 package = true
 # `dev` is synced by default, so `uv sync` / `uv run` give the full toolchain.
 default-groups = ["dev"]
+conflicts = [
+    [
+        { group = "chipzen" },
+        { group = "chipzen-chess" },
+    ],
+]
 
 [tool.setuptools.packages.find]
 include = ["sleight_of_hand*", "bots", "bots.chipzen"]
